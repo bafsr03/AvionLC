@@ -44,8 +44,8 @@
             "spec_1": "Top Shelf Flower",
             "spec_2": "Hand-Selected",
             "spec_3": "Premium Quality",
-            "button_label": "FIND US NEARBY",
-            "button_link": "shopify://pages/where-to-find-us",
+            "button_label": "EXPLORE PRE-ROLLS",
+            "button_link": "shopify://collections/pre-rolls",
             "card_bg": "#ead2c2",
             "card_hover_bg": "#4a987b",
             "card_shadow": "#533a2129",
@@ -70,7 +70,7 @@
         "hoodie_qhBYiw": {
           "type": "hoodie",
           "settings": {
-            "image": "shopify://shop_images/Avion_Berah-08969_websize.jpg",
+            "image": "shopify://shop_images/avio5.jpg",
             "collection_label": "AVIO SUPPLY CO MERCH",
             "bg_word": "HEAVYWEIGHT",
             "hover_word_scale": 60,
@@ -109,13 +109,13 @@
             "collection_label": "AVIO SUPPLY CO",
             "bg_word": "ELEVATED",
             "hover_word_scale": 100,
-            "title": "Vaporizer",
+            "title": "Vapes",
             "text": "<p>A clean, elevated experience. Precision-crafted for those who demand quality in every draw.</p>",
             "spec_1": "Clean Delivery",
             "spec_2": "Precision Crafted",
             "spec_3": "Premium Quality",
-            "button_label": "SHOP VAPORIZER",
-            "button_link": "https://aviosupply.co/products/disposable-vape?variant=52495860334776",
+            "button_label": "EXPLORE VAPES",
+            "button_link": "shopify://collections/vapes",
             "card_bg": "#ead2c2",
             "card_hover_bg": "#3a3a3c",
             "card_shadow": "#533a2129",
@@ -716,37 +716,31 @@
         "image_nUfHJT": {
           "type": "image",
           "settings": {
-            "image": "shopify://shop_images/Avion_Berah-08991_websize.jpg"
+            "image": "shopify://shop_images/avio5.jpg"
           }
         },
         "image_83LD38": {
           "type": "image",
           "settings": {
-            "image": "shopify://shop_images/Avion_Berah-08916_websize.jpg"
+            "image": "shopify://shop_images/Avio1.png"
           }
         },
         "image_rUVWRf": {
           "type": "image",
           "settings": {
-            "image": "shopify://shop_images/Avion_Berah-09008_websize.jpg"
+            "image": "shopify://shop_images/avio4.jpg"
           }
         },
         "image_XqCDVf": {
           "type": "image",
           "settings": {
-            "image": "shopify://shop_images/Avion_Berah-09555_websize.jpg"
+            "image": "shopify://shop_images/avio3.jpg"
           }
         },
         "image_yCPFQH": {
           "type": "image",
           "settings": {
-            "image": "shopify://shop_images/Avion_Berah-09192_websize.jpg"
-          }
-        },
-        "image_xpTA6H": {
-          "type": "image",
-          "settings": {
-            "image": "shopify://shop_images/Avion_Berah-09359_websize.jpg"
+            "image": "shopify://shop_images/avio2.png"
           }
         }
       },
@@ -755,8 +749,7 @@
         "image_83LD38",
         "image_rUVWRf",
         "image_XqCDVf",
-        "image_yCPFQH",
-        "image_xpTA6H"
+        "image_yCPFQH"
       ],
       "name": "Carrusel Vertical",
       "settings": {
