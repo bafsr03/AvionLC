@@ -35,7 +35,7 @@
         "hoodie_bNDU4E": {
           "type": "hoodie",
           "settings": {
-            "image": "shopify://shop_images/IMG_6435.heic",
+            "image": "shopify://shop_images/avio6.jpg",
             "collection_label": "AVIO SUPPLY CO",
             "bg_word": "CRAFTED",
             "hover_word_scale": 60,
@@ -270,7 +270,7 @@
       "name": "t:names.hero",
       "settings": {
         "media_type_1": "image",
-        "image_1": "shopify://shop_images/Avion_Berah-09279_websize.jpg",
+        "image_1": "shopify://shop_images/avio7.png",
         "media_type_2": "image",
         "stack_media_on_mobile": false,
         "custom_mobile_media": false,
@@ -343,7 +343,7 @@
           "static": true,
           "settings": {
             "media_type": "image",
-            "image": "shopify://shop_images/IMG_6435.heic",
+            "image": "shopify://shop_images/avio6.jpg",
             "link": "",
             "video_loop": true,
             "video_autoplay": false,
