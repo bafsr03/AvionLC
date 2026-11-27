@@ -59,6 +59,7 @@
     {% endif %}
 
     {{ content_for_header }}
+    {%- render 'bould-analytics' -%}
 
     {%- comment -%} Contact page overrides must load after content_for_header (apps inject CSS there). {%- endcomment -%}
     {%- if template.name == 'page' and template.suffix == 'contact' -%}
