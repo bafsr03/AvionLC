@@ -1,0 +1,702 @@
+{%- comment -%}
+  Avion Shop Grid — Product catalog tile grid with stock status badges.
+  Pulls products from a collection and renders each as a clickable card.
+  Designed for the "Shop Cannabis" page (page.shop template).
+{%- endcomment -%}
+
+{%- style -%}
+  .av-shop-grid-section {
+    background: {{ section.settings.section_bg }};
+    padding: {{ section.settings.padding_top }}px 0 {{ section.settings.padding_bottom }}px;
+  }
+
+  /* ---- Hero header (built-in) ---- */
+  .av-shop-grid__hero {
+    background: #1C1916;
+    text-align: center;
+    padding: clamp(72px, 10vw, 120px) 24px clamp(56px, 8vw, 88px);
+    color: #FFF3DC;
+    font-family: "Source Serif 4", serif;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .av-shop-grid__hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 90% 110% at 50% 55%, rgba(28,25,22,0.15) 0%, rgba(28,25,22,0.92) 100%);
+    pointer-events: none;
+  }
+
+  .av-shop-grid__hero-inner {
+    position: relative;
+    z-index: 2;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .av-shop-grid__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 18px;
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: #F7B32B;
+    margin-bottom: 32px;
+  }
+  .av-shop-grid__eyebrow::before,
+  .av-shop-grid__eyebrow::after {
+    content: '';
+    display: block;
+    width: 40px;
+    height: 1px;
+    background: #F7B32B;
+    opacity: 0.48;
+    flex-shrink: 0;
+  }
+
+  .av-shop-grid__hero-title {
+    font-family: "Young Serif", serif !important;
+    font-size: clamp(3.2rem, 12vw, 8rem) !important;
+    line-height: 0.88 !important;
+    letter-spacing: -0.03em !important;
+    color: #FFF3DC !important;
+    margin: 0 0 32px;
+    text-shadow: 0 4px 40px rgba(0,0,0,0.45);
+  }
+
+  .av-shop-grid__hero-divider {
+    display: block;
+    width: 64px;
+    height: 1px;
+    background: linear-gradient(to right, rgba(247,179,43,0.85), rgba(247,179,43,0.05));
+    margin: 0 auto 28px;
+  }
+
+  .av-shop-grid__hero-sub {
+    font-size: clamp(0.88rem, 1.4vw, 1.1rem);
+    line-height: 1.72;
+    color: rgba(255,243,220,0.52);
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  /* ---- Category filter tabs ---- */
+  .av-shop-grid__filters {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    padding: 0 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .av-shop-grid__filter-btn {
+    appearance: none;
+    border: 1px solid {{ section.settings.badge_coming_bg }};
+    background: transparent;
+    color: {{ section.settings.heading_color }};
+    font-family: "Young Serif", serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.5rem 1.1rem;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+  }
+
+  .av-shop-grid__filter-btn:hover,
+  .av-shop-grid__filter-btn.is-active {
+    background: {{ section.settings.heading_color }};
+    color: {{ section.settings.section_bg }};
+    border-color: {{ section.settings.heading_color }};
+  }
+
+  /* ---- Grid ---- */
+  .av-shop-grid__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.75rem;
+    align-items: stretch;
+  }
+
+  /* ---- Card ---- */
+  .av-shop-grid__card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: {{ section.settings.card_bg }};
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+    transform: translateY(0);
+    transition:
+      transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .av-shop-grid__card:hover {
+    background: {{ section.settings.card_hover_bg }};
+    transform: translateY(-8px);
+    box-shadow: 0 24px 50px rgba(83, 58, 33, 0.16);
+  }
+
+  /* ---- Card media ---- */
+  .av-shop-grid__media {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+  }
+
+  .av-shop-grid__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1);
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .av-shop-grid__card:hover .av-shop-grid__media img {
+    transform: scale(1.035);
+  }
+
+  .av-shop-grid__media .placeholder-svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* ---- Stock badge ---- */
+  .av-shop-grid__badge {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.4rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    line-height: 1;
+  }
+
+  .av-shop-grid__badge--in-stock {
+    background: {{ section.settings.badge_stock_bg }};
+    color: {{ section.settings.badge_stock_text }};
+  }
+
+  .av-shop-grid__badge--in-stock::before {
+    content: '';
+    display: block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: {{ section.settings.badge_stock_text }};
+    opacity: 0.8;
+  }
+
+  .av-shop-grid__badge--coming-soon {
+    background: {{ section.settings.badge_coming_bg }};
+    color: {{ section.settings.badge_coming_text }};
+  }
+
+  /* ---- Card content ---- */
+  .av-shop-grid__content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 1.25rem 1.5rem 1.5rem;
+    flex: 1;
+  }
+
+  .av-shop-grid__label {
+    font-size: 0.6rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: {{ section.settings.label_color }};
+    margin: 0;
+    transition: color 0.35s ease;
+  }
+
+  .av-shop-grid__card:hover .av-shop-grid__label {
+    color: {{ section.settings.label_hover_color }};
+  }
+
+  .av-shop-grid__title {
+    font-family: "Young Serif", serif;
+    font-size: clamp(1.3rem, 2.2vw, 1.8rem);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: {{ section.settings.title_color }};
+    margin: 0;
+    transition: color 0.35s ease;
+  }
+
+  .av-shop-grid__card:hover .av-shop-grid__title {
+    color: {{ section.settings.title_hover_color }};
+  }
+
+  .av-shop-grid__desc {
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: {{ section.settings.text_color }};
+    margin: 0.25rem 0 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    transition: color 0.35s ease;
+  }
+
+  .av-shop-grid__card:hover .av-shop-grid__desc {
+    color: {{ section.settings.text_hover_color }};
+  }
+
+  .av-shop-grid__variant-count {
+    margin-top: auto;
+    padding-top: 0.75rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: {{ section.settings.label_color }};
+    transition: color 0.35s ease;
+  }
+
+  .av-shop-grid__card:hover .av-shop-grid__variant-count {
+    color: {{ section.settings.label_hover_color }};
+  }
+
+  /* ---- Section header (below hero) ---- */
+  .av-shop-grid__section-header {
+    max-width: 980px;
+    margin: 0 auto 2.5rem;
+    text-align: center;
+  }
+
+  .av-shop-grid__section-heading {
+    margin: 0;
+    font-family: "Young Serif", serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    color: {{ section.settings.heading_color }};
+  }
+
+  .av-shop-grid__section-sub {
+    max-width: 540px;
+    margin: 0.75rem auto 0;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: {{ section.settings.text_color }};
+  }
+
+  .av-shop-grid__disclaimer {
+    text-align: center;
+    padding: 2rem 1.5rem 0;
+    font-size: 0.72rem;
+    font-style: italic;
+    color: {{ section.settings.text_color }};
+    opacity: 0.6;
+  }
+
+  /* ---- Responsive ---- */
+  @media screen and (max-width: 989px) {
+    .av-shop-grid__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .av-shop-grid__grid {
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+    .av-shop-grid__hero {
+      padding: 56px 20px 48px;
+    }
+    .av-shop-grid__hero-title {
+      font-size: clamp(2.8rem, 16vw, 5rem) !important;
+    }
+    .av-shop-grid__eyebrow::before,
+    .av-shop-grid__eyebrow::after { width: 22px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .av-shop-grid__card,
+    .av-shop-grid__media img {
+      transition: none;
+    }
+    .av-shop-grid__card:hover,
+    .av-shop-grid__card:hover .av-shop-grid__media img {
+      transform: none;
+    }
+  }
+{%- endstyle -%}
+
+{%- if section.settings.show_hero -%}
+  <div class="av-shop-grid__hero">
+    <div class="av-shop-grid__hero-inner">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="av-shop-grid__eyebrow">{{ section.settings.eyebrow }}</p>
+      {%- endif -%}
+
+      <h1 class="av-shop-grid__hero-title">{{ section.settings.hero_title }}</h1>
+
+      <span class="av-shop-grid__hero-divider" aria-hidden="true"></span>
+
+      {%- if section.settings.hero_subtitle != blank -%}
+        <p class="av-shop-grid__hero-sub">{{ section.settings.hero_subtitle }}</p>
+      {%- endif -%}
+    </div>
+  </div>
+{%- endif -%}
+
+<div class="av-shop-grid-section">
+  <div class="page-width">
+
+    {%- if section.settings.section_heading != blank -%}
+      <div class="av-shop-grid__section-header">
+        <h2 class="av-shop-grid__section-heading">{{ section.settings.section_heading }}</h2>
+        {%- if section.settings.section_subheading != blank -%}
+          <p class="av-shop-grid__section-sub">{{ section.settings.section_subheading }}</p>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- if section.settings.show_filters -%}
+      <div class="av-shop-grid__filters">
+        <button class="av-shop-grid__filter-btn is-active" data-filter="all">All</button>
+        <button class="av-shop-grid__filter-btn" data-filter="type-vape">Vapes</button>
+        <button class="av-shop-grid__filter-btn" data-filter="type-preroll">Pre-Rolls</button>
+        <button class="av-shop-grid__filter-btn" data-filter="type-concentrate">Concentrates</button>
+        <button class="av-shop-grid__filter-btn" data-filter="type-edible">Edibles</button>
+      </div>
+    {%- endif -%}
+
+    {%- if section.settings.collection != blank -%}
+      <div class="av-shop-grid__grid" id="av-shop-grid">
+        {%- for product in section.settings.collection.products -%}
+          {%- assign is_in_stock = false -%}
+          {%- if product.tags contains 'in-stock' -%}
+            {%- assign is_in_stock = true -%}
+          {%- endif -%}
+
+          {%- comment -%} Build category data attribute for filtering {%- endcomment -%}
+          {%- assign product_categories = '' -%}
+          {%- for tag in product.tags -%}
+            {%- if tag contains 'type-' -%}
+              {%- assign product_categories = product_categories | append: tag | append: ' ' -%}
+            {%- endif -%}
+          {%- endfor -%}
+
+          <a
+            href="{{ product.url }}"
+            class="av-shop-grid__card"
+            data-categories="{{ product_categories | strip }}"
+          >
+            <div class="av-shop-grid__media">
+              {%- if product.featured_image != blank -%}
+                <img
+                  srcset="
+                    {{ product.featured_image | image_url: width: 400 }} 400w,
+                    {{ product.featured_image | image_url: width: 600 }} 600w,
+                    {{ product.featured_image | image_url: width: 800 }} 800w,
+                    {{ product.featured_image | image_url: width: 1000 }} 1000w
+                  "
+                  sizes="(min-width: 990px) 30vw, (min-width: 750px) 45vw, 90vw"
+                  src="{{ product.featured_image | image_url: width: 800 }}"
+                  alt="{{ product.featured_image.alt | default: product.title | escape }}"
+                  loading="lazy"
+                  width="{{ product.featured_image.width }}"
+                  height="{{ product.featured_image.height }}"
+                >
+              {%- else -%}
+                {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
+              {%- endif -%}
+
+              {%- if is_in_stock -%}
+                <span class="av-shop-grid__badge av-shop-grid__badge--in-stock">In Stock</span>
+              {%- else -%}
+                <span class="av-shop-grid__badge av-shop-grid__badge--coming-soon">Coming Soon</span>
+              {%- endif -%}
+            </div>
+
+            <div class="av-shop-grid__content">
+              <p class="av-shop-grid__label">{{ section.settings.card_label | default: 'Avio Supply Co.' }}</p>
+              <h3 class="av-shop-grid__title">{{ product.title }}</h3>
+
+              {%- if product.description != blank -%}
+                <p class="av-shop-grid__desc">{{ product.description | strip_html | truncate: 100 }}</p>
+              {%- endif -%}
+
+              {%- if product.variants.size > 1 -%}
+                <p class="av-shop-grid__variant-count">
+                  {{ product.variants.size }} {{ product.variants.size | pluralize: 'strain', 'strains' }} available
+                </p>
+              {%- endif -%}
+            </div>
+          </a>
+        {%- endfor -%}
+      </div>
+
+      <p class="av-shop-grid__disclaimer">
+        {{ section.settings.disclaimer | default: '* Products are not sold on this website. Find us at your local Minnesota dispensary.' }}
+      </p>
+    {%- else -%}
+      <div class="av-shop-grid__grid">
+        {%- for i in (1..6) -%}
+          <div class="av-shop-grid__card">
+            <div class="av-shop-grid__media">
+              {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
+              <span class="av-shop-grid__badge av-shop-grid__badge--coming-soon">Coming Soon</span>
+            </div>
+            <div class="av-shop-grid__content">
+              <p class="av-shop-grid__label">Avio Supply Co.</p>
+              <h3 class="av-shop-grid__title">Product Type</h3>
+              <p class="av-shop-grid__desc">Select a collection in the section settings.</p>
+            </div>
+          </div>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+  </div>
+</div>
+
+{%- if section.settings.show_filters -%}
+  <script>
+    (function() {
+      var grid = document.getElementById('av-shop-grid');
+      if (!grid) return;
+      var buttons = document.querySelectorAll('.av-shop-grid__filter-btn');
+      var cards = grid.querySelectorAll('.av-shop-grid__card');
+
+      buttons.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var filter = btn.getAttribute('data-filter');
+          buttons.forEach(function(b) { b.classList.remove('is-active'); });
+          btn.classList.add('is-active');
+
+          cards.forEach(function(card) {
+            if (filter === 'all') {
+              card.style.display = '';
+            } else {
+              var cats = (card.getAttribute('data-categories') || '').split(' ');
+              card.style.display = cats.indexOf(filter) !== -1 ? '' : 'none';
+            }
+          });
+        });
+      });
+    })();
+  </script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Avion Shop Grid",
+  "tag": "section",
+  "class": "section-avion-shop-grid",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Hero header"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_hero",
+      "label": "Show hero header",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Avio Supply Co."
+    },
+    {
+      "type": "text",
+      "id": "hero_title",
+      "label": "Hero title",
+      "default": "Our Menu"
+    },
+    {
+      "type": "textarea",
+      "id": "hero_subtitle",
+      "label": "Hero subtitle",
+      "default": "Explore our full lineup of cannabis products. Available at dispensaries across Minnesota."
+    },
+    {
+      "type": "header",
+      "content": "Collection"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "text",
+      "id": "section_heading",
+      "label": "Section heading"
+    },
+    {
+      "type": "text",
+      "id": "section_subheading",
+      "label": "Section subheading"
+    },
+    {
+      "type": "text",
+      "id": "card_label",
+      "label": "Card small label",
+      "default": "Avio Supply Co."
+    },
+    {
+      "type": "textarea",
+      "id": "disclaimer",
+      "label": "Disclaimer text",
+      "default": "* Products are not sold on this website. Find us at your local Minnesota dispensary."
+    },
+    {
+      "type": "header",
+      "content": "Filters"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_filters",
+      "label": "Show category filter tabs",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "section_bg",
+      "label": "Section background",
+      "default": "#FFF3DC"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading color",
+      "default": "#CC4137"
+    },
+    {
+      "type": "color",
+      "id": "card_bg",
+      "label": "Card background",
+      "default": "#EAD2C2"
+    },
+    {
+      "type": "color",
+      "id": "card_hover_bg",
+      "label": "Card hover background",
+      "default": "#3A3A3C"
+    },
+    {
+      "type": "color",
+      "id": "label_color",
+      "label": "Label color",
+      "default": "#8A5A37"
+    },
+    {
+      "type": "color",
+      "id": "label_hover_color",
+      "label": "Label hover color",
+      "default": "#F7F0DF"
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Title color",
+      "default": "#1E1E1E"
+    },
+    {
+      "type": "color",
+      "id": "title_hover_color",
+      "label": "Title hover color",
+      "default": "#FFF3DC"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#4B443D"
+    },
+    {
+      "type": "color",
+      "id": "text_hover_color",
+      "label": "Text hover color",
+      "default": "#F7F0DF"
+    },
+    {
+      "type": "header",
+      "content": "Badge colors"
+    },
+    {
+      "type": "color",
+      "id": "badge_stock_bg",
+      "label": "In Stock badge background",
+      "default": "#2D6A4F"
+    },
+    {
+      "type": "color",
+      "id": "badge_stock_text",
+      "label": "In Stock badge text",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "badge_coming_bg",
+      "label": "Coming Soon badge background",
+      "default": "#D4C5B0"
+    },
+    {
+      "type": "color",
+      "id": "badge_coming_text",
+      "label": "Coming Soon badge text",
+      "default": "#4B443D"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 72
+    }
+  ],
+  "presets": [
+    {
+      "name": "Avion Shop Grid"
+    }
+  ]
+}
+{% endschema %}

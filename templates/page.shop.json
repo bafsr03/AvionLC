@@ -1,0 +1,38 @@
+{
+  "sections": {
+    "shop_grid": {
+      "type": "avion-shop-grid",
+      "settings": {
+        "show_hero": true,
+        "eyebrow": "Avio Supply Co.",
+        "hero_title": "Our Menu",
+        "hero_subtitle": "Explore our full lineup of cannabis products. Available at dispensaries across Minnesota.",
+        "collection": "cannabis",
+        "section_heading": "",
+        "section_subheading": "",
+        "card_label": "Avio Supply Co.",
+        "show_filters": true,
+        "disclaimer": "* Products are not sold on this website. Find us at your local Minnesota dispensary.",
+        "section_bg": "#FFF3DC",
+        "heading_color": "#CC4137",
+        "card_bg": "#EAD2C2",
+        "card_hover_bg": "#3A3A3C",
+        "label_color": "#8A5A37",
+        "label_hover_color": "#F7F0DF",
+        "title_color": "#1E1E1E",
+        "title_hover_color": "#FFF3DC",
+        "text_color": "#4B443D",
+        "text_hover_color": "#F7F0DF",
+        "badge_stock_bg": "#2D6A4F",
+        "badge_stock_text": "#FFFFFF",
+        "badge_coming_bg": "#D4C5B0",
+        "badge_coming_text": "#4B443D",
+        "padding_top": 56,
+        "padding_bottom": 72
+      }
+    }
+  },
+  "order": [
+    "shop_grid"
+  ]
+}
