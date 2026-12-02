@@ -71,6 +71,7 @@
   if all_media.size == 0 and product.images.size > 0
     assign all_media = product.images
   endif
+  <!-- DEBUG: {{ product.title }} media={{ product.media.size }} images={{ product.images.size }} all_media={{ all_media.size }} featured={{ product.featured_image | default: 'nil' }} -->
 
   # For combined listings: make sure to include the featured media of the color variants so that the swatch picker
   # works as expected.
