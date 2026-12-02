@@ -7,7 +7,7 @@
 {%- style -%}
   .av-shop-grid-section {
     background: {{ section.settings.section_bg }};
-    padding: {{ section.settings.padding_top }}px 0 {{ section.settings.padding_bottom }}px;
+    padding: {{ section.settings.padding_top }}px clamp(18px, 3vw, 34px) {{ section.settings.padding_bottom }}px;
   }
 
   /* ---- Hero header (built-in) ---- */
@@ -119,8 +119,10 @@
   .av-shop-grid__grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.75rem;
+    gap: clamp(1.25rem, 2vw, 1.75rem);
     align-items: stretch;
+    max-width: 1200px;
+    margin: 0 auto;
   }
 
   /* ---- Card ---- */
@@ -129,20 +131,24 @@
     display: flex;
     flex-direction: column;
     background: {{ section.settings.card_bg }};
+    border-radius: 16px;
     overflow: hidden;
     text-decoration: none;
     color: inherit;
+    border: 1px solid rgba(0,0,0,0.06);
     transform: translateY(0);
     transition:
       transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
       background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-      box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.45s ease;
   }
 
   .av-shop-grid__card:hover {
     background: {{ section.settings.card_hover_bg }};
     transform: translateY(-8px);
     box-shadow: 0 24px 50px rgba(83, 58, 33, 0.16);
+    border-color: transparent;
   }
 
   /* ---- Card media ---- */
@@ -150,6 +156,19 @@
     position: relative;
     aspect-ratio: 4 / 5;
     overflow: hidden;
+    border-radius: 16px 16px 0 0;
+  }
+
+  .av-shop-grid__media::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 35%;
+    background: linear-gradient(to top, rgba(0,0,0,0.15) 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 1;
   }
 
   .av-shop-grid__media img {
@@ -167,6 +186,7 @@
   .av-shop-grid__media .placeholder-svg {
     width: 100%;
     height: 100%;
+    opacity: 0.18;
   }
 
   /* ---- Stock badge ---- */
@@ -203,8 +223,64 @@
   }
 
   .av-shop-grid__badge--coming-soon {
-    background: {{ section.settings.badge_coming_bg }};
-    color: {{ section.settings.badge_coming_text }};
+    background: rgba(0,0,0,0.5);
+    color: rgba(255,243,220,0.7);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .av-shop-grid__card--placeholder .av-shop-grid__media {
+    background: #2A2520;
+  }
+
+  .av-shop-grid__card--placeholder .av-shop-grid__media::after {
+    display: none;
+  }
+
+  .av-shop-grid__card--placeholder .av-shop-grid__media .placeholder-svg {
+    opacity: 0.12;
+  }
+
+  .av-shop-grid__card--placeholder .av-shop-grid__content {
+    background: #2A2520;
+  }
+
+  .av-shop-grid__card--placeholder .av-shop-grid__label {
+    color: rgba(255,243,220,0.45);
+  }
+
+  .av-shop-grid__card--placeholder .av-shop-grid__title {
+    color: #FFF3DC;
+  }
+
+  .av-shop-grid__card--placeholder .av-shop-grid__desc {
+    color: rgba(255,243,220,0.5);
+  }
+
+  .av-shop-grid__card--placeholder .av-shop-grid__variant-count {
+    color: rgba(255,243,220,0.4);
+  }
+
+  .av-shop-grid__card--placeholder {
+    border-color: rgba(255,255,255,0.06);
+  }
+
+  .av-shop-grid__card--placeholder:hover {
+    background: #1C1916;
+    border-color: rgba(247,179,43,0.15);
+  }
+
+  .av-shop-grid__card--placeholder:hover .av-shop-grid__content {
+    background: #1C1916;
+  }
+
+  .av-shop-grid__card--placeholder:hover .av-shop-grid__label {
+    color: #F7B32B;
+  }
+
+  .av-shop-grid__card--placeholder:hover .av-shop-grid__title {
+    color: #FFF3DC;
   }
 
   /* ---- Card content ---- */
@@ -212,7 +288,7 @@
     display: flex;
     flex-direction: column;
     gap: 0.35rem;
-    padding: 1.25rem 1.5rem 1.5rem;
+    padding: 1.25rem 1.5rem 1.75rem;
     flex: 1;
   }
 
@@ -397,13 +473,13 @@
             {%- endif -%}
           {%- endfor -%}
 
+          {%- assign card_image = product.featured_image | default: product.images.first -%}
           <a
             href="{{ product.url }}"
-            class="av-shop-grid__card"
+            class="av-shop-grid__card{% if card_image == blank %} av-shop-grid__card--placeholder{% endif %}"
             data-categories="{{ product_categories | strip }}"
           >
             <div class="av-shop-grid__media">
-              {%- assign card_image = product.featured_image | default: product.images.first -%}
               {%- if card_image != blank -%}
                 <img
                   srcset="
@@ -457,13 +533,13 @@
             {%- endif -%}
           {%- endfor -%}
 
+          {%- assign card_image = product.featured_image | default: product.images.first -%}
           <a
             href="{{ product.url }}"
-            class="av-shop-grid__card"
+            class="av-shop-grid__card{% if card_image == blank %} av-shop-grid__card--placeholder{% endif %}"
             data-categories="{{ product_categories | strip }}"
           >
             <div class="av-shop-grid__media">
-              {%- assign card_image = product.featured_image | default: product.images.first -%}
               {%- if card_image != blank -%}
                 <img
                   srcset="
@@ -510,7 +586,7 @@
     {%- else -%}
       <div class="av-shop-grid__grid">
         {%- for i in (1..6) -%}
-          <div class="av-shop-grid__card">
+          <div class="av-shop-grid__card av-shop-grid__card--placeholder">
             <div class="av-shop-grid__media">
               {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
               <span class="av-shop-grid__badge av-shop-grid__badge--coming-soon">Coming Soon</span>
