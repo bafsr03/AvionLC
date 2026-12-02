@@ -68,6 +68,9 @@
   endif
 
   assign all_media = product.media
+  if all_media.size == 0 and product.images.size > 0
+    assign all_media = product.images
+  endif
 
   # For combined listings: make sure to include the featured media of the color variants so that the swatch picker
   # works as expected.
