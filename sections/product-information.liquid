@@ -79,7 +79,53 @@
   </script>
 {%- else -%}
   <script type="application/ld+json">
-    {{ closest.product | structured_data }}
+    {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      "@id": {{ shop.url | append: sd_product.url | append: '#product' | json }},
+      "name": {{ sd_product.title | json }},
+      "url": {{ shop.url | append: sd_product.url | json }},
+      {%- if sd_product.description != blank %}
+      "description": {{ sd_product.description | strip_html | strip_newlines | truncate: 500 | json }},
+      {%- endif %}
+      {%- if sd_product.images.size > 0 %}
+      "image": [
+        {%- for img in sd_product.images limit: 4 -%}
+          {{ img | image_url: width: 1200 | prepend: 'https:' | json }}{%- unless forloop.last -%},{%- endunless -%}
+        {%- endfor -%}
+      ],
+      {%- endif %}
+      "brand": { "@type": "Brand", "name": {{ sd_product.vendor | json }} },
+      "offers": [
+        {%- for variant in sd_product.variants -%}
+        {
+          "@type": "Offer",
+          "url": {{ shop.url | append: variant.url | json }},
+          "name": {{ variant.title | json }},
+          "price": {{ variant.price | money_without_currency | json }},
+          "priceCurrency": {{ cart.currency.iso_code | json }},
+          "availability": "https://schema.org/{% if variant.available %}InStock{% else %}OutOfStock{% endif %}",
+          "sku": {{ variant.sku | json }},
+          "hasMerchantReturnPolicy": {
+            "@type": "MerchantReturnPolicy",
+            "applicableCountry": "US",
+            "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
+            "merchantReturnDays": 30,
+            "returnMethod": "https://schema.org/ReturnByMail",
+            "returnFees": "https://schema.org/FreeReturn",
+            "returnPolicyUrl": {{ shop.url | append: '/policies/refund-policy' | json }}
+          },
+          "shippingDetails": {
+            "@type": "OfferShippingDetails",
+            "shippingDestination": {
+              "@type": "DefinedRegion",
+              "addressCountry": "US"
+            }
+          }
+        }{%- unless forloop.last -%},{%- endunless -%}
+        {%- endfor -%}
+      ]
+    }
   </script>
 {%- endif -%}
 
