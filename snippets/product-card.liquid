@@ -73,6 +73,9 @@
     if featured_image == blank
       assign featured_image = product.featured_media.preview_image
     endif
+    if featured_image == blank
+      assign featured_image = product.images.first
+    endif
 
     if featured_image != blank
       assign featured_media_url = featured_image | image_url: width: 500

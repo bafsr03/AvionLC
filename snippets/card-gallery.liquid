@@ -48,6 +48,9 @@
         if current_featured_image_for_ratio == blank and product.featured_media.preview_image != blank
           assign current_featured_image_for_ratio = product.featured_media.preview_image
         endif
+        if current_featured_image_for_ratio == blank and product.images.first != blank
+          assign current_featured_image_for_ratio = product.images.first
+        endif
 
         if current_featured_image_for_ratio != blank and current_featured_image_for_ratio.aspect_ratio != null and current_featured_image_for_ratio.aspect_ratio > 0
           assign ratio = current_featured_image_for_ratio.aspect_ratio
