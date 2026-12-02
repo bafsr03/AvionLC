@@ -1,0 +1,436 @@
+{%- comment -%}
+  Avion In Stock — Premium product showcase for homepage.
+  Pulls from the "in-stock-now" collection with a dark, editorial design.
+{%- endcomment -%}
+
+{%- style -%}
+  .av-in-stock {
+    background: {{ section.settings.bg_color }};
+    padding: clamp(56px, 8vw, 96px) 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .av-in-stock::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 480px;
+    height: 480px;
+    background: radial-gradient(circle, rgba(247,179,43,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .av-in-stock__inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 clamp(18px, 3vw, 34px);
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ---- Header ---- */
+  .av-in-stock__header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: clamp(32px, 5vw, 48px);
+  }
+
+  .av-in-stock__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: {{ section.settings.accent_color }};
+    margin: 0 0 16px;
+    font-family: "Source Serif 4", serif;
+  }
+
+  .av-in-stock__eyebrow::before {
+    content: '';
+    display: block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: {{ section.settings.accent_color }};
+  }
+
+  .av-in-stock__heading {
+    font-family: "Young Serif", serif !important;
+    font-size: clamp(2.4rem, 5vw, 3.6rem) !important;
+    line-height: 0.92 !important;
+    letter-spacing: -0.03em !important;
+    color: {{ section.settings.heading_color }} !important;
+    margin: 0 !important;
+  }
+
+  .av-in-stock__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: "Young Serif", serif;
+    font-size: 0.88rem;
+    color: {{ section.settings.accent_color }};
+    text-decoration: none;
+    white-space: nowrap;
+    transition: gap 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .av-in-stock__cta:hover {
+    gap: 14px;
+  }
+
+  .av-in-stock__cta svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+
+  /* ---- Grid ---- */
+  .av-in-stock__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(16px, 2vw, 24px);
+  }
+
+  /* ---- Card ---- */
+  .av-in-stock__card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: {{ section.settings.card_bg }};
+    border-radius: 16px;
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+    transform: translateY(0);
+    transition:
+      transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .av-in-stock__card:hover {
+    transform: translateY(-6px);
+    box-shadow:
+      0 20px 60px rgba(0,0,0,0.3),
+      0 0 0 1px rgba(247,179,43,0.12);
+  }
+
+  /* ---- Card image ---- */
+  .av-in-stock__media {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+  }
+
+  .av-in-stock__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1);
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .av-in-stock__card:hover .av-in-stock__media img {
+    transform: scale(1.04);
+  }
+
+  .av-in-stock__media .placeholder-svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .av-in-stock__media::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 40%;
+    background: linear-gradient(to top, rgba(28,25,22,0.7) 0%, transparent 100%);
+    pointer-events: none;
+  }
+
+  /* ---- Badge ---- */
+  .av-in-stock__badge {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    line-height: 1;
+    background: {{ section.settings.badge_bg }};
+    color: {{ section.settings.badge_text }};
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .av-in-stock__badge::before {
+    content: '';
+    display: block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    animation: av-pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes av-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* ---- Card content ---- */
+  .av-in-stock__content {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 16px 20px 20px;
+  }
+
+  .av-in-stock__label {
+    font-size: 0.56rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: {{ section.settings.accent_color }};
+    margin: 0;
+    opacity: 0.72;
+  }
+
+  .av-in-stock__title {
+    font-family: "Young Serif", serif;
+    font-size: clamp(1.1rem, 1.8vw, 1.4rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: {{ section.settings.heading_color }};
+    margin: 0;
+  }
+
+  .av-in-stock__variants {
+    font-size: 0.72rem;
+    color: {{ section.settings.text_color }};
+    margin: 4px 0 0;
+    opacity: 0.6;
+  }
+
+  /* ---- Responsive ---- */
+  @media screen and (max-width: 989px) {
+    .av-in-stock__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .av-in-stock__header {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .av-in-stock__grid {
+      grid-template-columns: 1fr;
+      max-width: 400px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .av-in-stock__card,
+    .av-in-stock__media img { transition: none; }
+    .av-in-stock__card:hover,
+    .av-in-stock__card:hover .av-in-stock__media img { transform: none; }
+    .av-in-stock__badge::before { animation: none; }
+  }
+{%- endstyle -%}
+
+<div class="av-in-stock">
+  <div class="av-in-stock__inner">
+
+    <div class="av-in-stock__header">
+      <div>
+        <p class="av-in-stock__eyebrow">{{ section.settings.eyebrow }}</p>
+        <h2 class="av-in-stock__heading">{{ section.settings.heading }}</h2>
+      </div>
+
+      {%- if section.settings.cta_link != blank -%}
+        <a href="{{ section.settings.cta_link }}" class="av-in-stock__cta">
+          {{ section.settings.cta_label }}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </a>
+      {%- endif -%}
+    </div>
+
+    {%- if section.settings.collection != blank -%}
+      <div class="av-in-stock__grid">
+        {%- for product in section.settings.collection.products limit: section.settings.max_products -%}
+          <a href="{{ product.url }}" class="av-in-stock__card">
+            <div class="av-in-stock__media">
+              {%- assign card_image = product.featured_image | default: product.images.first -%}
+              {%- if card_image != blank -%}
+                <img
+                  srcset="
+                    {{ card_image | image_url: width: 400 }} 400w,
+                    {{ card_image | image_url: width: 600 }} 600w,
+                    {{ card_image | image_url: width: 800 }} 800w
+                  "
+                  sizes="(min-width: 990px) 30vw, (min-width: 750px) 45vw, 90vw"
+                  src="{{ card_image | image_url: width: 600 }}"
+                  alt="{{ card_image.alt | default: product.title | escape }}"
+                  loading="lazy"
+                  width="{{ card_image.width }}"
+                  height="{{ card_image.height }}"
+                >
+              {%- else -%}
+                {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
+              {%- endif -%}
+              <span class="av-in-stock__badge">Available</span>
+            </div>
+
+            <div class="av-in-stock__content">
+              <p class="av-in-stock__label">{{ section.settings.card_label }}</p>
+              <h3 class="av-in-stock__title">{{ product.title }}</h3>
+
+              {%- if product.variants.size > 1 -%}
+                <p class="av-in-stock__variants">
+                  {{ product.variants.size }} {{ product.variants.size | pluralize: 'strain', 'strains' }}
+                </p>
+              {%- endif -%}
+            </div>
+          </a>
+        {%- endfor -%}
+      </div>
+    {%- else -%}
+      <div class="av-in-stock__grid">
+        {%- for i in (1..3) -%}
+          <div class="av-in-stock__card">
+            <div class="av-in-stock__media">
+              {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
+              <span class="av-in-stock__badge">Available</span>
+            </div>
+            <div class="av-in-stock__content">
+              <p class="av-in-stock__label">Avio Supply Co.</p>
+              <h3 class="av-in-stock__title">Product Name</h3>
+            </div>
+          </div>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Avion In Stock",
+  "tag": "section",
+  "class": "section-avion-in-stock",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Now Available"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "In Stock Now"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "range",
+      "id": "max_products",
+      "label": "Max products",
+      "min": 2,
+      "max": 9,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "text",
+      "id": "card_label",
+      "label": "Card label",
+      "default": "Avio Supply Co."
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "CTA label",
+      "default": "View Full Menu"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "CTA link"
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background",
+      "default": "#1C1916"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading / title color",
+      "default": "#FFF3DC"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#D4C5B0"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent color",
+      "default": "#F7B32B"
+    },
+    {
+      "type": "color",
+      "id": "card_bg",
+      "label": "Card background",
+      "default": "#2A2520"
+    },
+    {
+      "type": "color",
+      "id": "badge_bg",
+      "label": "Badge background",
+      "default": "#2D6A4F"
+    },
+    {
+      "type": "color",
+      "id": "badge_text",
+      "label": "Badge text",
+      "default": "#FFFFFF"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Avion In Stock"
+    }
+  ]
+}
+{% endschema %}
