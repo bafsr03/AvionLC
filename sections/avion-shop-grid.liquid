@@ -405,20 +405,21 @@
             data-categories="{{ product_categories | strip }}"
           >
             <div class="av-shop-grid__media">
-              {%- if product.featured_image != blank -%}
+              {%- assign card_image = product.featured_image | default: product.images.first -%}
+              {%- if card_image != blank -%}
                 <img
                   srcset="
-                    {{ product.featured_image | image_url: width: 400 }} 400w,
-                    {{ product.featured_image | image_url: width: 600 }} 600w,
-                    {{ product.featured_image | image_url: width: 800 }} 800w,
-                    {{ product.featured_image | image_url: width: 1000 }} 1000w
+                    {{ card_image | image_url: width: 400 }} 400w,
+                    {{ card_image | image_url: width: 600 }} 600w,
+                    {{ card_image | image_url: width: 800 }} 800w,
+                    {{ card_image | image_url: width: 1000 }} 1000w
                   "
                   sizes="(min-width: 990px) 30vw, (min-width: 750px) 45vw, 90vw"
-                  src="{{ product.featured_image | image_url: width: 800 }}"
-                  alt="{{ product.featured_image.alt | default: product.title | escape }}"
+                  src="{{ card_image | image_url: width: 800 }}"
+                  alt="{{ card_image.alt | default: product.title | escape }}"
                   loading="lazy"
-                  width="{{ product.featured_image.width }}"
-                  height="{{ product.featured_image.height }}"
+                  width="{{ card_image.width }}"
+                  height="{{ card_image.height }}"
                 >
               {%- else -%}
                 {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
