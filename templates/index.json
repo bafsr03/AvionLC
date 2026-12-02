@@ -654,7 +654,7 @@
       },
       "name": "In Stock Carousel",
       "settings": {
-        "collection": "in-stock",
+        "collection": "in-stock-now",
         "layout_type": "carousel",
         "carousel_on_mobile": false,
         "max_products": 6,
