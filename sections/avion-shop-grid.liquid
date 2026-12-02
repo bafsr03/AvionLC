@@ -386,10 +386,8 @@
     {%- if section.settings.collection != blank -%}
       <div class="av-shop-grid__grid" id="av-shop-grid">
         {%- for product in section.settings.collection.products -%}
-          {%- assign is_in_stock = false -%}
-          {%- if product.tags contains 'in-stock' -%}
-            {%- assign is_in_stock = true -%}
-          {%- endif -%}
+          {%- unless product.tags contains 'in-stock' -%}{%- continue -%}{%- endunless -%}
+          {%- assign is_in_stock = true -%}
 
           {%- comment -%} Build category data attribute for filtering {%- endcomment -%}
           {%- assign product_categories = '' -%}
@@ -430,6 +428,62 @@
               {%- else -%}
                 <span class="av-shop-grid__badge av-shop-grid__badge--coming-soon">Coming Soon</span>
               {%- endif -%}
+            </div>
+
+            <div class="av-shop-grid__content">
+              <p class="av-shop-grid__label">{{ section.settings.card_label | default: 'Avio Supply Co.' }}</p>
+              <h3 class="av-shop-grid__title">{{ product.title }}</h3>
+
+              {%- if product.description != blank -%}
+                <p class="av-shop-grid__desc">{{ product.description | strip_html | truncate: 100 }}</p>
+              {%- endif -%}
+
+              {%- if product.variants.size > 1 -%}
+                <p class="av-shop-grid__variant-count">
+                  {{ product.variants.size }} {{ product.variants.size | pluralize: 'strain', 'strains' }} available
+                </p>
+              {%- endif -%}
+            </div>
+          </a>
+        {%- endfor -%}
+        {%- for product in section.settings.collection.products -%}
+          {%- if product.tags contains 'in-stock' -%}{%- continue -%}{%- endif -%}
+          {%- assign is_in_stock = false -%}
+
+          {%- assign product_categories = '' -%}
+          {%- for tag in product.tags -%}
+            {%- if tag contains 'type-' -%}
+              {%- assign product_categories = product_categories | append: tag | append: ' ' -%}
+            {%- endif -%}
+          {%- endfor -%}
+
+          <a
+            href="{{ product.url }}"
+            class="av-shop-grid__card"
+            data-categories="{{ product_categories | strip }}"
+          >
+            <div class="av-shop-grid__media">
+              {%- assign card_image = product.featured_image | default: product.images.first -%}
+              {%- if card_image != blank -%}
+                <img
+                  srcset="
+                    {{ card_image | image_url: width: 400 }} 400w,
+                    {{ card_image | image_url: width: 600 }} 600w,
+                    {{ card_image | image_url: width: 800 }} 800w,
+                    {{ card_image | image_url: width: 1000 }} 1000w
+                  "
+                  sizes="(min-width: 990px) 30vw, (min-width: 750px) 45vw, 90vw"
+                  src="{{ card_image | image_url: width: 800 }}"
+                  alt="{{ card_image.alt | default: product.title | escape }}"
+                  loading="lazy"
+                  width="{{ card_image.width }}"
+                  height="{{ card_image.height }}"
+                >
+              {%- else -%}
+                {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
+              {%- endif -%}
+
+              <span class="av-shop-grid__badge av-shop-grid__badge--coming-soon">Coming Soon</span>
             </div>
 
             <div class="av-shop-grid__content">
