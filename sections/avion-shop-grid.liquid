@@ -523,6 +523,57 @@
     margin: 0 auto;
   }
 
+  /* ---- CTA Band ---- */
+  .av-catalog__cta {
+    background: #1C1916;
+    text-align: center;
+    padding: clamp(3.5rem, 8vw, 5.5rem) 1.5rem;
+  }
+  .av-catalog__cta-eyebrow {
+    font-size: 0.6rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--avc-gold);
+    margin: 0 0 1rem;
+  }
+  .av-catalog__cta-heading {
+    font-family: "Young Serif", serif;
+    font-size: clamp(1.6rem, 4vw, 2.2rem);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: #FFF3DC;
+    margin: 0 0 0.75rem;
+    max-width: 420px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .av-catalog__cta-sub {
+    font-size: 0.88rem;
+    line-height: 1.6;
+    color: rgba(255,243,220,0.52);
+    margin: 0 0 2rem;
+    max-width: 400px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .av-catalog__cta-btn {
+    display: inline-block;
+    font-family: "Source Serif 4", serif;
+    font-size: 0.82rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--avc-gold);
+    border: 1px solid rgba(247,179,43,0.4);
+    border-radius: 4px;
+    padding: 0.85rem 2.2rem;
+    text-decoration: none;
+    transition: background-color 0.25s ease, border-color 0.25s ease;
+  }
+  .av-catalog__cta-btn:hover {
+    background: rgba(247,179,43,0.1);
+    border-color: var(--avc-gold);
+  }
+
   /* ---- Responsive ---- */
   @media screen and (max-width: 749px) {
     .av-catalog__hero {
@@ -784,6 +835,16 @@
   </div>
 </div>
 
+{%- comment -%} ---- CTA Band ---- {%- endcomment -%}
+<div class="av-catalog__cta">
+  <p class="av-catalog__cta-eyebrow">{{ section.settings.cta_eyebrow | default: 'Licensed Dispensaries' }}</p>
+  <h2 class="av-catalog__cta-heading">{{ section.settings.cta_heading | default: 'Interested in carrying our products?' }}</h2>
+  <p class="av-catalog__cta-sub">{{ section.settings.cta_subtitle | default: 'Submit a wholesale inquiry and our team will be in touch.' }}</p>
+  <a href="{{ section.settings.cta_link | default: '/pages/contact' }}" class="av-catalog__cta-btn">
+    {{ section.settings.cta_button | default: 'Contact Us' }}
+  </a>
+</div>
+
 {%- comment -%} ---- Client-side navigation ---- {%- endcomment -%}
 <script>
   (function() {
@@ -964,6 +1025,40 @@
       "id": "disclaimer",
       "label": "Disclaimer text",
       "default": "* Products are not sold on this website. Find us at your local Minnesota dispensary."
+    },
+    {
+      "type": "header",
+      "content": "Contact CTA"
+    },
+    {
+      "type": "text",
+      "id": "cta_eyebrow",
+      "label": "CTA eyebrow",
+      "default": "Licensed Dispensaries"
+    },
+    {
+      "type": "text",
+      "id": "cta_heading",
+      "label": "CTA heading",
+      "default": "Interested in carrying our products?"
+    },
+    {
+      "type": "textarea",
+      "id": "cta_subtitle",
+      "label": "CTA subtitle",
+      "default": "Submit a wholesale inquiry and our team will be in touch."
+    },
+    {
+      "type": "text",
+      "id": "cta_button",
+      "label": "CTA button text",
+      "default": "Contact Us"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "CTA button link",
+      "default": "/pages/contact"
     },
     {
       "type": "header",
