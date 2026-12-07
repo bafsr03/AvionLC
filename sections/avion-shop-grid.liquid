@@ -1,19 +1,21 @@
 {%- comment -%}
-  Avion Wholesale Catalog — dark, stacked 3-tier drill-down
-  inspired by Pure Sun Grown's catalog layout.
+  Avion Wholesale Catalog — 3-tier drill-down in Avion brand colors
+  (cream bg, tan cards, red accent) inspired by Pure Sun Grown layout.
   1. Category cards (image left, text right, stacked vertically)
-  2. Strain/product list (dark bordered rows, thumbnail left)
+  2. Strain/product list (bordered rows, thumbnail left)
   3. Product detail (modal overlay with full image + description)
 {%- endcomment -%}
 
 {%- style -%}
   :root {
-    --avc-bg:          #0D0B09;
-    --avc-card-bg:     #1A1714;
-    --avc-card-border: rgba(255,255,255,0.08);
-    --avc-gold:        #C8A55C;
-    --avc-cream:       #FFF3DC;
-    --avc-cream-muted: rgba(255,243,220,0.55);
+    --avc-bg:          #FFF3DC;
+    --avc-card-bg:     #EAD2C2;
+    --avc-card-border: rgba(0,0,0,0.06);
+    --avc-accent:      #CC4137;
+    --avc-title:       #1E1E1E;
+    --avc-text:        #4B443D;
+    --avc-muted:       #8A5A37;
+    --avc-gold:        #F7B32B;
     --avc-green:       {{ section.settings.badge_stock_bg | default: '#2D6A4F' }};
     --avc-green-text:  {{ section.settings.badge_stock_text | default: '#FFFFFF' }};
   }
@@ -27,14 +29,21 @@
     max-width: 760px;
   }
 
-  /* ---- Hero ---- */
+  /* ---- Hero (stays dark like the rest of the site heroes) ---- */
   .av-catalog__hero {
-    background: var(--avc-bg);
+    background: #1C1916;
     text-align: center;
     padding: clamp(72px, 10vw, 120px) 24px clamp(48px, 8vw, 72px);
-    color: var(--avc-cream);
+    color: #FFF3DC;
     position: relative;
     overflow: hidden;
+  }
+  .av-catalog__hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 90% 110% at 50% 55%, rgba(28,25,22,0.15) 0%, rgba(28,25,22,0.92) 100%);
+    pointer-events: none;
   }
   .av-catalog__hero-inner {
     position: relative;
@@ -67,7 +76,7 @@
     font-size: clamp(3.2rem, 12vw, 8rem) !important;
     line-height: 0.88 !important;
     letter-spacing: -0.03em !important;
-    color: var(--avc-cream) !important;
+    color: #FFF3DC !important;
     margin: 0 0 32px;
     text-shadow: 0 4px 40px rgba(0,0,0,0.45);
   }
@@ -75,13 +84,13 @@
     display: block;
     width: 64px;
     height: 1px;
-    background: linear-gradient(to right, rgba(200,165,92,0.85), rgba(200,165,92,0.05));
+    background: linear-gradient(to right, rgba(247,179,43,0.85), rgba(247,179,43,0.05));
     margin: 0 auto 28px;
   }
   .av-catalog__hero-sub {
     font-size: clamp(0.88rem, 1.4vw, 1.1rem);
     line-height: 1.72;
-    color: var(--avc-cream-muted);
+    color: rgba(255,243,220,0.52);
     max-width: 480px;
     margin: 0 auto;
   }
@@ -97,7 +106,7 @@
     font-size: 0.6rem;
     letter-spacing: 0.25em;
     text-transform: uppercase;
-    color: var(--avc-gold);
+    color: var(--avc-accent);
     margin: 0 0 0.75rem;
   }
   .av-catalog__section-title {
@@ -105,13 +114,13 @@
     font-size: clamp(1.8rem, 4vw, 2.4rem);
     line-height: 1.1;
     letter-spacing: -0.02em;
-    color: var(--avc-cream);
+    color: var(--avc-title);
     margin: 0 0 0.75rem;
   }
   .av-catalog__section-desc {
     font-size: 0.88rem;
     line-height: 1.6;
-    color: var(--avc-cream-muted);
+    color: var(--avc-text);
     margin: 0;
   }
 
@@ -129,7 +138,7 @@
     appearance: none;
     background: none;
     border: none;
-    color: var(--avc-gold);
+    color: var(--avc-accent);
     font-family: "Source Serif 4", serif;
     font-size: 0.85rem;
     letter-spacing: 0.04em;
@@ -180,8 +189,9 @@
       box-shadow 0.3s ease;
   }
   .av-catalog__cat-card:hover {
-    border-color: rgba(200,165,92,0.25);
-    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    border-color: rgba(204,65,55,0.2);
+    box-shadow: 0 12px 36px rgba(83,58,33,0.14);
+    background: #3A3A3C;
   }
   .av-catalog__cat-media {
     width: 180px;
@@ -216,7 +226,7 @@
     font-size: 0.6rem;
     letter-spacing: 0.18em;
     text-transform: uppercase;
-    color: var(--avc-gold);
+    color: var(--avc-muted);
     margin: 0 0 0.4rem;
     font-weight: 600;
   }
@@ -225,14 +235,26 @@
     font-size: clamp(1.3rem, 2.5vw, 1.7rem);
     line-height: 1.1;
     letter-spacing: -0.02em;
-    color: var(--avc-cream);
+    color: var(--avc-title);
     margin: 0 0 0.5rem;
+    transition: color 0.3s ease;
+  }
+  .av-catalog__cat-card:hover .av-catalog__cat-label {
+    color: #FFF3DC;
   }
   .av-catalog__cat-desc {
     font-size: 0.8rem;
     line-height: 1.55;
-    color: var(--avc-cream-muted);
+    color: var(--avc-text);
     margin: 0 0 0.75rem;
+    transition: color 0.3s ease;
+  }
+  .av-catalog__cat-card:hover .av-catalog__cat-desc {
+    color: rgba(255,243,220,0.6);
+  }
+  .av-catalog__cat-card:hover .av-catalog__cat-count {
+    color: rgba(255,243,220,0.5);
+  }
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
@@ -241,7 +263,7 @@
   .av-catalog__cat-link {
     font-size: 0.75rem;
     letter-spacing: 0.06em;
-    color: var(--avc-gold);
+    color: var(--avc-accent);
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
@@ -263,13 +285,13 @@
     font-size: clamp(1.6rem, 3.5vw, 2.2rem);
     line-height: 1;
     letter-spacing: -0.02em;
-    color: var(--avc-cream);
+    color: var(--avc-title);
     margin: 0 0 0.3rem;
   }
   .av-catalog__list-count {
     font-size: 0.72rem;
     letter-spacing: 0.08em;
-    color: var(--avc-cream-muted);
+    color: var(--avc-muted);
     margin: 0 0 1.5rem;
   }
   .av-catalog__product-list {
@@ -295,8 +317,8 @@
     transition: border-color 0.25s ease, background-color 0.25s ease;
   }
   .av-catalog__product-row:hover {
-    border-color: rgba(200,165,92,0.2);
-    background: #211E1A;
+    border-color: rgba(204,65,55,0.18);
+    background: rgba(234,210,194,0.6);
   }
   .av-catalog__row-thumb {
     width: 48px;
@@ -304,7 +326,7 @@
     min-width: 48px;
     border-radius: 8px;
     overflow: hidden;
-    background: #0D0B09;
+    background: rgba(0,0,0,0.05);
   }
   .av-catalog__row-thumb img {
     width: 100%;
@@ -328,11 +350,11 @@
     font-size: clamp(0.95rem, 1.5vw, 1.1rem);
     line-height: 1.2;
     letter-spacing: -0.01em;
-    color: var(--avc-cream);
+    color: var(--avc-title);
   }
   .av-catalog__row-meta {
     font-size: 0.68rem;
-    color: var(--avc-cream-muted);
+    color: var(--avc-muted);
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -352,12 +374,12 @@
     color: var(--avc-green-text);
   }
   .av-catalog__row-badge--coming {
-    background: rgba(255,255,255,0.08);
-    color: var(--avc-cream-muted);
+    background: rgba(0,0,0,0.06);
+    color: var(--avc-muted);
   }
   .av-catalog__row-arrow {
     font-size: 1.2rem;
-    color: var(--avc-cream-muted);
+    color: var(--avc-muted);
     flex-shrink: 0;
     line-height: 1;
     opacity: 0.4;
@@ -414,7 +436,7 @@
     font-size: 0.6rem;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--avc-cream-muted);
+    color: var(--avc-muted);
     margin: 0 0 0.3rem;
   }
   .av-catalog__modal-title {
@@ -422,7 +444,7 @@
     font-size: clamp(1.4rem, 3vw, 1.8rem);
     line-height: 1.1;
     letter-spacing: -0.02em;
-    color: var(--avc-cream);
+    color: var(--avc-title);
     margin: 0 0 0.6rem;
   }
   .av-catalog__modal-badge {
@@ -451,14 +473,14 @@
     opacity: 0.8;
   }
   .av-catalog__modal-badge--coming {
-    background: rgba(255,255,255,0.08);
-    color: var(--avc-cream-muted);
+    background: rgba(0,0,0,0.06);
+    color: var(--avc-muted);
   }
   .av-catalog__modal-close {
     appearance: none;
     background: none;
     border: none;
-    color: var(--avc-cream-muted);
+    color: var(--avc-muted);
     font-size: 1.6rem;
     cursor: pointer;
     padding: 0;
@@ -467,13 +489,13 @@
     transition: color 0.2s ease;
   }
   .av-catalog__modal-close:hover {
-    color: var(--avc-cream);
+    color: var(--avc-title);
   }
   .av-catalog__modal-image {
     margin: 1.25rem 1.5rem 0;
     border-radius: 10px;
     overflow: hidden;
-    background: #0D0B09;
+    background: rgba(0,0,0,0.05);
     aspect-ratio: 4 / 3;
   }
   .av-catalog__modal-image img {
@@ -485,7 +507,7 @@
     padding: 1.25rem 1.5rem 2rem;
     font-size: 0.88rem;
     line-height: 1.65;
-    color: var(--avc-cream-muted);
+    color: var(--avc-text);
     margin: 0;
   }
 
@@ -495,7 +517,7 @@
     padding: 2.5rem 1.5rem 0;
     font-size: 0.72rem;
     font-style: italic;
-    color: var(--avc-cream-muted);
+    color: var(--avc-muted);
     opacity: 0.6;
     max-width: 760px;
     margin: 0 auto;
@@ -750,7 +772,7 @@
               {{ 'collection-1' | placeholder_svg_tag: 'placeholder-svg' }}
             </div>
             <div class="av-catalog__cat-info">
-              <p class="av-catalog__cat-count" style="color:rgba(255,243,220,0.3)">0 strains</p>
+              <p class="av-catalog__cat-count" style="color:rgba(0,0,0,0.25)">0 strains</p>
               <h3 class="av-catalog__cat-label">Category</h3>
               <p class="av-catalog__cat-link" style="opacity:0.3">View strains &rsaquo;</p>
             </div>
