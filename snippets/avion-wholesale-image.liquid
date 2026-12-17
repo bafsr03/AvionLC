@@ -1,0 +1,81 @@
+{%- comment -%}
+  Renders a Wholesale catalog image. Presentation renders live in theme assets
+  (assets/wholesale-*.jpg) and win over the Shopify product image, so the
+  catalog shows the generic, non-strain-specific shots.
+
+  Params:
+    key       product handle, or a category key (type-vape, type-preroll, …),
+              or an edibles flavor key (edibles-mango, …)
+    fallback  image object to use when no asset is mapped (optional)
+    width     largest width to request (default 800)
+    sizes     sizes attribute
+    alt       alt text
+    loading   lazy | eager (default lazy)
+    ph        placeholder_svg_tag name when nothing is available (default product-1)
+{%- endcomment -%}
+{%- liquid
+  assign file = ''
+  assign ratio_h = 1200
+  case key
+    when 'type-vape'
+      assign file = 'wholesale-cat-vapes.jpg'
+      assign ratio_h = 1600
+    when 'type-preroll'
+      assign file = 'wholesale-cat-pre-rolls.jpg'
+      assign ratio_h = 1600
+    when 'type-concentrate'
+      assign file = 'wholesale-cat-concentrates.jpg'
+      assign ratio_h = 1600
+    when 'type-edible', 'edibles'
+      assign file = 'wholesale-cat-edibles.jpg'
+      assign ratio_h = 1600
+    when 'live-resin-cartridge-1'
+      assign file = 'wholesale-live-resin-cartridge.jpg'
+    when 'live-rosin-cartridge-1'
+      assign file = 'wholesale-live-rosin-cartridge.jpg'
+    when 'live-rosin-all-in-one-vape'
+      assign file = 'wholesale-live-rosin-aio.jpg'
+    when 'live-resin-all-in-one-vape'
+      assign file = 'wholesale-live-resin-aio.jpg'
+    when 'distillate-cartridge-1'
+      assign file = 'wholesale-distillate-cartridge.jpg'
+    when 'distillate-all-in-one-vape', 'disposable-vape'
+      assign file = 'wholesale-distillate-aio.jpg'
+    when 'live-resin-dabs'
+      assign file = 'wholesale-live-resin-dabs.jpg'
+    when 'live-rosin-dabs'
+      assign file = 'wholesale-live-rosin-dabs.jpg'
+    when 'single-pre-rolls'
+      assign file = 'wholesale-single-pre-rolls.jpg'
+    when 'multi-pack-pre-rolls'
+      assign file = 'wholesale-multi-pack-pre-rolls.jpg'
+    when 'infused-multi-pack-pre-rolls-1'
+      assign file = 'wholesale-infused-multi-pack-pre-rolls.jpg'
+      assign ratio_h = 1600
+    when 'edibles-guava', 'edibles-kiwi', 'edibles-mango', 'edibles-passion-fruit', 'edibles-pineapple'
+      assign file = 'wholesale-' | append: key | append: '.jpg'
+  endcase
+
+  assign w = width | default: 800
+  assign load = loading | default: 'lazy'
+  assign ph_name = ph | default: 'product-1'
+-%}
+{%- if file != '' -%}
+  {%- assign w_half = w | divided_by: 2 -%}
+  {%- capture size_full -%}{{ w }}x{%- endcapture -%}
+  {%- capture size_half -%}{{ w_half }}x{%- endcapture -%}
+  <img
+    src="{{ file | asset_img_url: size_full }}"
+    srcset="{{ file | asset_img_url: size_half }} {{ w_half }}w, {{ file | asset_img_url: size_full }} {{ w }}w"
+    {% if sizes != blank %}sizes="{{ sizes }}"{% endif %}
+    width="1600"
+    height="{{ ratio_h }}"
+    alt="{{ alt | escape }}"
+    loading="{{ load }}"
+    decoding="async"
+  >
+{%- elsif fallback != blank -%}
+  {{ fallback | image_url: width: w | image_tag: loading: load, sizes: sizes, alt: alt }}
+{%- else -%}
+  {{ ph_name | placeholder_svg_tag: 'placeholder-svg' }}
+{%- endif -%}

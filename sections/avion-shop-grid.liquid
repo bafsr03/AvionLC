@@ -394,6 +394,32 @@
   }
   .av-detail__desc p { margin: 0 0 0.6rem; }
   .av-detail__desc a { color: var(--avc-accent); }
+  .av-flavors {
+    list-style: none;
+    margin: 0 0 1.75rem;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+  @media screen and (min-width: 750px) {
+    .av-flavors { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  }
+  .av-flavors__item { margin: 0; }
+  .av-flavors__media {
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--avc-card-bg);
+    aspect-ratio: 4 / 3;
+  }
+  .av-flavors__media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .av-flavors__name {
+    display: block;
+    margin-top: 0.45rem;
+    font-family: "Young Serif", serif;
+    font-size: 0.95rem;
+    color: var(--avc-title);
+  }
   .av-detail__empty {
     background: var(--avc-card-bg);
     border: 1px dashed rgba(138,90,55,0.35);
@@ -717,11 +743,7 @@
             {%- if cat_count > 0 -%}
               <a class="av-catalog__cat-card" href="#{{ cat_tag }}" aria-label="Browse {{ cat_labels[i] }}">
                 <div class="av-catalog__cat-media">
-                  {%- if hero_img != blank -%}
-                    {{ hero_img | image_url: width: 500 | image_tag: loading: 'lazy', sizes: '(min-width: 750px) 180px, 120px', widths: '300,500', alt: cat_labels[i] }}
-                  {%- else -%}
-                    {{ 'collection-1' | placeholder_svg_tag: 'placeholder-svg' }}
-                  {%- endif -%}
+                  {%- render 'avion-wholesale-image', key: cat_tag, fallback: hero_img, width: 600, sizes: '(min-width: 750px) 180px, 120px', alt: cat_labels[i], ph: 'collection-1' -%}
                 </div>
                 <div class="av-catalog__cat-info">
                   <p class="av-catalog__cat-count">
@@ -765,11 +787,7 @@
 
               <a class="av-catalog__product-row" href="#sku-{{ product.handle }}" data-categories="{{ product_cats | strip }}" data-in-stock="{% if st == 'in_stock' %}true{% else %}false{% endif %}">
                 <div class="av-catalog__row-thumb">
-                  {%- if card_image != blank -%}
-                    {{ card_image | image_url: width: 120 | image_tag: loading: 'lazy', width: 48, height: 48, alt: product.title }}
-                  {%- else -%}
-                    {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
-                  {%- endif -%}
+                  {%- render 'avion-wholesale-image', key: product.handle, fallback: card_image, width: 200, sizes: '48px', alt: product.title -%}
                 </div>
                 <div class="av-catalog__row-info">
                   <span class="av-catalog__row-title">{{ product.title }}</span>
@@ -835,11 +853,7 @@
           <article class="av-detail" id="av-detail-{{ product.handle }}" data-handle="{{ product.handle }}" data-category="{{ first_cat }}" hidden>
             <div class="av-detail__top">
               <div class="av-detail__image">
-                {%- if detail_image != blank -%}
-                  {{ detail_image | image_url: width: 800 | image_tag: loading: 'lazy', sizes: '(min-width: 750px) 300px, 100vw', widths: '400,600,800', alt: product.title }}
-                {%- else -%}
-                  {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
-                {%- endif -%}
+                {%- render 'avion-wholesale-image', key: product.handle, fallback: detail_image, width: 1200, sizes: '(min-width: 750px) 300px, 100vw', alt: product.title -%}
               </div>
               <div>
                 <p class="av-detail__label">{{ brand_label }}</p>
@@ -854,6 +868,27 @@
                 {%- endif -%}
               </div>
             </div>
+
+            {%- if product.handle == 'edibles' -%}
+              {%- assign flavor_keys = 'mango,pineapple,guava,kiwi,passion-fruit' | split: ',' -%}
+              {%- assign flavor_names = 'Mango,Pineapple,Guava,Kiwi,Passion Fruit' | split: ',' -%}
+              <div class="av-sku__heading">
+                <h3>Flavors</h3>
+                <span>{{ flavor_keys.size }} flavors</span>
+              </div>
+              <ul class="av-flavors" role="list">
+                {%- for fk in flavor_keys -%}
+                  {%- capture flavor_key -%}edibles-{{ fk }}{%- endcapture -%}
+                  {%- capture flavor_alt -%}{{ flavor_names[forloop.index0] }} fruit gummies{%- endcapture -%}
+                  <li class="av-flavors__item">
+                    <div class="av-flavors__media">
+                      {%- render 'avion-wholesale-image', key: flavor_key, width: 800, sizes: '(min-width: 750px) 220px, 50vw', alt: flavor_alt -%}
+                    </div>
+                    <span class="av-flavors__name">{{ flavor_names[forloop.index0] }}</span>
+                  </li>
+                {%- endfor -%}
+              </ul>
+            {%- endif -%}
 
             {%- if st != 'in_stock' -%}
               <div class="av-detail__empty">
