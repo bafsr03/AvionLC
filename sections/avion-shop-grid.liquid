@@ -1,9 +1,14 @@
 {%- comment -%}
-  Avion Wholesale Catalog — 3-tier drill-down in Avion brand colors
-  (cream bg, tan cards, red accent) inspired by Pure Sun Grown layout.
-  1. Category cards (image left, text right, stacked vertically)
-  2. Strain/product list (bordered rows, thumbnail left)
-  3. Product detail (modal overlay with full image + description)
+  Avion Wholesale Catalog — drill-down menu + order request (no checkout)
+  1. Category cards (Vapes, Pre-Rolls, …)
+  2. Product list inside a category (Live Rosin Cartridge, …)
+  3. Product detail with its SKUs: flavor, Indica/Sativa/Hybrid, THC %, COA link,
+     and a quantity picker
+  4. Order request form: sends the order + contact details to the store's email
+     through Shopify's contact form. No payment, no checkout.
+
+  SKU data and availability come from "Product SKUs" blocks (one per product).
+  Without a block, the product's `in-stock` tag and its variants are used.
 {%- endcomment -%}
 
 {%- style -%}
@@ -16,6 +21,7 @@
     --avc-text:        #4B443D;
     --avc-muted:       #8A5A37;
     --avc-gold:        #F7B32B;
+    --avc-dark:        #1C1916;
     --avc-green:       {{ section.settings.badge_stock_bg | default: '#2D6A4F' }};
     --avc-green-text:  {{ section.settings.badge_stock_text | default: '#FFFFFF' }};
   }
@@ -24,18 +30,19 @@
   .av-catalog-section {
     background: var(--avc-bg);
     padding: {{ section.settings.padding_top }}px 0 {{ section.settings.padding_bottom }}px;
+    scroll-margin-top: 80px;
   }
   .av-catalog-section .page-width {
     max-width: 900px;
-        margin-left: auto;
-            margin-right: auto;
-                padding-left: 1.5rem;
-                    padding-right: 1.5rem;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
   }
 
-  /* ---- Hero (stays dark like the rest of the site heroes) ---- */
+  /* ---- Hero ---- */
   .av-catalog__hero {
-    background: #1C1916;
+    background: var(--avc-dark);
     text-align: center;
     padding: clamp(72px, 10vw, 120px) 24px clamp(48px, 8vw, 72px);
     color: #FFF3DC;
@@ -99,7 +106,7 @@
     margin: 0 auto;
   }
 
-  /* ---- Section subtitle ---- */
+  /* ---- Section intro ---- */
   .av-catalog__section-intro {
     text-align: center;
     max-width: 480px;
@@ -128,14 +135,14 @@
     margin: 0;
   }
 
-  /* ---- Shared transitions ---- */
-  .av-catalog__view {
-    animation: avCatalogFadeIn 0.3s ease;
-  }
+  /* ---- Views ---- */
+  .av-catalog__view { animation: avCatalogFadeIn 0.3s ease; }
+  .av-catalog__view[hidden] { display: none !important; }
   @keyframes avCatalogFadeIn {
     from { opacity: 0; transform: translateY(12px); }
     to   { opacity: 1; transform: translateY(0); }
   }
+  .av-catalog__pad { padding: 0 clamp(1rem, 3vw, 1.5rem); }
 
   /* ---- Back button ---- */
   .av-catalog__back {
@@ -152,6 +159,7 @@
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
+    text-decoration: none;
     transition: opacity 0.2s ease;
   }
   .av-catalog__back:hover { opacity: 0.7; }
@@ -165,14 +173,28 @@
     stroke-linejoin: round;
   }
 
-  /* ============================================
-     VIEW 1 — Categories (stacked horizontal cards)
-     ============================================ */
+  /* ---- Badges ---- */
+  .av-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.55rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.3rem 0.6rem;
+    border-radius: 999px;
+    white-space: nowrap;
+    line-height: 1;
+  }
+  .av-badge--in-stock { background: var(--avc-green); color: var(--avc-green-text); }
+  .av-badge--coming   { background: rgba(0,0,0,0.07); color: var(--avc-muted); }
+
+  /* ============ VIEW 1 — Categories ============ */
   .av-catalog__cat-stack {
     display: flex;
     flex-direction: column;
     gap: 1rem;
-    padding: 0 clamp(1rem, 3vw, 1.5rem);
   }
   .av-catalog__cat-card {
     appearance: none;
@@ -186,11 +208,10 @@
     text-align: left;
     font-family: inherit;
     color: inherit;
+    text-decoration: none;
     padding: 0;
     min-height: 160px;
-    transition:
-      border-color 0.3s ease,
-      box-shadow 0.3s ease;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
   }
   .av-catalog__cat-card:hover {
     border-color: rgba(204,65,55,0.2);
@@ -210,14 +231,8 @@
     object-fit: cover;
     transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .av-catalog__cat-card:hover .av-catalog__cat-media img {
-    transform: scale(1.05);
-  }
-  .av-catalog__cat-media .placeholder-svg {
-    width: 100%;
-    height: 100%;
-    opacity: 0.12;
-  }
+  .av-catalog__cat-card:hover .av-catalog__cat-media img { transform: scale(1.05); }
+  .av-catalog__cat-media .placeholder-svg { width: 100%; height: 100%; opacity: 0.12; }
   .av-catalog__cat-info {
     padding: 1.25rem 1.5rem;
     display: flex;
@@ -243,26 +258,12 @@
     margin: 0 0 0.5rem;
     transition: color 0.3s ease;
   }
-  .av-catalog__cat-card:hover .av-catalog__cat-label {
-    color: #FFF3DC;
-  }
   .av-catalog__cat-desc {
     font-size: 0.8rem;
     line-height: 1.55;
     color: var(--avc-text);
     margin: 0 0 0.75rem;
     transition: color 0.3s ease;
-  }
-  .av-catalog__cat-card:hover .av-catalog__cat-desc {
-    color: rgba(255,243,220,0.6);
-  }
-  .av-catalog__cat-card:hover .av-catalog__cat-count {
-    color: rgba(255,243,220,0.5);
-  }
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
   }
   .av-catalog__cat-link {
     font-size: 0.75rem;
@@ -274,23 +275,20 @@
     margin: 0;
     transition: gap 0.2s ease;
   }
-  .av-catalog__cat-card:hover .av-catalog__cat-link {
-    gap: 0.7rem;
-  }
+  .av-catalog__cat-card:hover .av-catalog__cat-label { color: #FFF3DC; }
+  .av-catalog__cat-card:hover .av-catalog__cat-desc  { color: rgba(255,243,220,0.6); }
+  .av-catalog__cat-card:hover .av-catalog__cat-count { color: rgba(255,243,220,0.5); }
+  .av-catalog__cat-card:hover .av-catalog__cat-link  { gap: 0.7rem; color: var(--avc-gold); }
 
-  /* ============================================
-     VIEW 2 — Strain / Product List
-     ============================================ */
-  .av-catalog__list-header {
-    padding: 0 clamp(1rem, 3vw, 1.5rem);
-  }
-  .av-catalog__list-heading {
+  /* ============ VIEW 2 — Product list ============ */
+  .av-catalog__list-heading,
+  .av-detail__title {
     font-family: "Young Serif", serif;
     font-size: clamp(1.6rem, 3.5vw, 2.2rem);
-    line-height: 1;
+    line-height: 1.05;
     letter-spacing: -0.02em;
     color: var(--avc-title);
-    margin: 0 0 0.3rem;
+    margin: 0 0 0.4rem;
   }
   .av-catalog__list-count {
     font-size: 0.72rem;
@@ -302,28 +300,27 @@
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
-    padding: 0 clamp(1rem, 3vw, 1.5rem);
   }
   .av-catalog__product-row {
-    appearance: none;
     background: var(--avc-card-bg);
     border: 1px solid var(--avc-card-border);
     border-radius: 10px;
     width: 100%;
+    box-sizing: border-box;
     display: flex;
     align-items: center;
     gap: 0.85rem;
     padding: 0.7rem 1rem;
-    cursor: pointer;
     text-align: left;
-    font-family: inherit;
     color: inherit;
+    text-decoration: none;
     transition: border-color 0.25s ease, background-color 0.25s ease;
   }
   .av-catalog__product-row:hover {
-    border-color: rgba(204,65,55,0.18);
+    border-color: rgba(204,65,55,0.25);
     background: rgba(234,210,194,0.6);
   }
+  .av-catalog__product-row[hidden] { display: none; }
   .av-catalog__row-thumb {
     width: 48px;
     height: 48px;
@@ -332,21 +329,13 @@
     overflow: hidden;
     background: rgba(0,0,0,0.05);
   }
-  .av-catalog__row-thumb img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  .av-catalog__row-thumb .placeholder-svg {
-    width: 100%;
-    height: 100%;
-    opacity: 0.1;
-  }
+  .av-catalog__row-thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .av-catalog__row-thumb .placeholder-svg { width: 100%; height: 100%; opacity: 0.1; }
   .av-catalog__row-info {
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 0.2rem;
+    gap: 0.3rem;
     min-width: 0;
   }
   .av-catalog__row-title {
@@ -357,29 +346,12 @@
     color: var(--avc-title);
   }
   .av-catalog__row-meta {
-    font-size: 0.68rem;
+    font-size: 0.7rem;
     color: var(--avc-muted);
     display: flex;
     align-items: center;
     gap: 0.5rem;
-  }
-  .av-catalog__row-badge {
-    font-size: 0.55rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    padding: 0.25rem 0.55rem;
-    border-radius: 999px;
-    white-space: nowrap;
-    line-height: 1;
-  }
-  .av-catalog__row-badge--in-stock {
-    background: var(--avc-green);
-    color: var(--avc-green-text);
-  }
-  .av-catalog__row-badge--coming {
-    background: rgba(0,0,0,0.06);
-    color: var(--avc-muted);
+    flex-wrap: wrap;
   }
   .av-catalog__row-arrow {
     font-size: 1.2rem;
@@ -389,131 +361,261 @@
     opacity: 0.4;
     transition: opacity 0.2s ease, transform 0.2s ease;
   }
-  .av-catalog__product-row:hover .av-catalog__row-arrow {
-    opacity: 0.8;
-    transform: translateX(2px);
-  }
+  .av-catalog__product-row:hover .av-catalog__row-arrow { opacity: 0.8; transform: translateX(2px); }
 
-  /* ============================================
-     VIEW 3 — Product Detail (Modal Overlay)
-     ============================================ */
-  .av-catalog__overlay {
-    display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 999;
-    background: rgba(0,0,0,0.75);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-    justify-content: center;
-    align-items: flex-end;
-    padding: 1rem;
+  /* ============ VIEW 3 — Product detail + SKUs ============ */
+  .av-detail[hidden] { display: none; }
+  .av-detail__top {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    margin-bottom: 1.75rem;
   }
-  .av-catalog__overlay.is-open {
-    display: flex;
-  }
-  .av-catalog__modal {
+  .av-detail__image {
+    border-radius: 12px;
+    overflow: hidden;
     background: var(--avc-card-bg);
-    border: 1px solid var(--avc-card-border);
-    border-radius: 16px 16px 0 0;
-    width: 100%;
-    max-width: 600px;
-    max-height: 85vh;
-    overflow-y: auto;
-    animation: avModalSlideUp 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    aspect-ratio: 4 / 3;
   }
-  @keyframes avModalSlideUp {
-    from { transform: translateY(100%); opacity: 0; }
-    to   { transform: translateY(0); opacity: 1; }
-  }
-  .av-catalog__modal-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    padding: 1.25rem 1.5rem 0;
-  }
-  .av-catalog__modal-title-group {
-    flex: 1;
-    min-width: 0;
-  }
-  .av-catalog__modal-label {
+  .av-detail__image img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .av-detail__image .placeholder-svg { width: 100%; height: 100%; opacity: 0.12; }
+  .av-detail__label {
     font-size: 0.6rem;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--avc-muted);
-    margin: 0 0 0.3rem;
+    margin: 0 0 0.4rem;
   }
-  .av-catalog__modal-title {
-    font-family: "Young Serif", serif;
-    font-size: clamp(1.4rem, 3vw, 1.8rem);
-    line-height: 1.1;
-    letter-spacing: -0.02em;
-    color: var(--avc-title);
-    margin: 0 0 0.6rem;
-  }
-  .av-catalog__modal-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    font-size: 0.58rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    padding: 0.35rem 0.65rem;
-    border-radius: 999px;
-    line-height: 1;
-  }
-  .av-catalog__modal-badge--in-stock {
-    background: var(--avc-green);
-    color: var(--avc-green-text);
-  }
-  .av-catalog__modal-badge--in-stock::before {
-    content: '';
-    display: block;
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: var(--avc-green-text);
-    opacity: 0.8;
-  }
-  .av-catalog__modal-badge--coming {
-    background: rgba(0,0,0,0.06);
-    color: var(--avc-muted);
-  }
-  .av-catalog__modal-close {
-    appearance: none;
-    background: none;
-    border: none;
-    color: var(--avc-muted);
-    font-size: 1.6rem;
-    cursor: pointer;
-    padding: 0;
-    line-height: 1;
-    margin-left: 1rem;
-    transition: color 0.2s ease;
-  }
-  .av-catalog__modal-close:hover {
-    color: var(--avc-title);
-  }
-  .av-catalog__modal-image {
-    margin: 1.25rem 1.5rem 0;
-    border-radius: 10px;
-    overflow: hidden;
-    background: rgba(0,0,0,0.05);
-    aspect-ratio: 4 / 3;
-  }
-  .av-catalog__modal-image img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  .av-catalog__modal-desc {
-    padding: 1.25rem 1.5rem 2rem;
+  .av-detail__desc {
     font-size: 0.88rem;
     line-height: 1.65;
     color: var(--avc-text);
+    margin-top: 0.9rem;
+  }
+  .av-detail__desc p { margin: 0 0 0.6rem; }
+  .av-detail__desc a { color: var(--avc-accent); }
+  .av-detail__empty {
+    background: var(--avc-card-bg);
+    border: 1px dashed rgba(138,90,55,0.35);
+    border-radius: 12px;
+    padding: 2rem 1.5rem;
+    text-align: center;
+    color: var(--avc-muted);
+    font-size: 0.88rem;
+    line-height: 1.6;
+  }
+  .av-detail__empty strong {
+    display: block;
+    font-family: "Young Serif", serif;
+    font-weight: 400;
+    font-size: 1.2rem;
+    color: var(--avc-title);
+    margin-bottom: 0.3rem;
+  }
+  .av-sku__heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 0 0 0.75rem;
+  }
+  .av-sku__heading h3 {
+    font-family: "Young Serif", serif;
+    font-weight: 400;
+    font-size: 1.25rem;
+    color: var(--avc-title);
     margin: 0;
   }
+  .av-sku__heading span { font-size: 0.72rem; color: var(--avc-muted); }
+  .av-sku__list { display: flex; flex-direction: column; gap: 0.5rem; }
+  .av-sku {
+    background: var(--avc-card-bg);
+    border: 1px solid var(--avc-card-border);
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "name qty"
+      "meta qty";
+    gap: 0.35rem 1rem;
+    align-items: center;
+  }
+  .av-sku.is-selected { border-color: rgba(204,65,55,0.45); }
+  .av-sku__name {
+    grid-area: name;
+    font-family: "Young Serif", serif;
+    font-size: 1.05rem;
+    line-height: 1.2;
+    color: var(--avc-title);
+  }
+  .av-sku__meta {
+    grid-area: meta;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.8rem;
+    font-size: 0.75rem;
+    color: var(--avc-text);
+  }
+  .av-sku__type {
+    font-size: 0.55rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.28rem 0.55rem;
+    border-radius: 999px;
+    line-height: 1;
+    background: rgba(0,0,0,0.07);
+    color: var(--avc-muted);
+  }
+  .av-sku__type--indica { background: #4E3A63; color: #FFF3DC; }
+  .av-sku__type--sativa { background: #D9822B; color: #1E1E1E; }
+  .av-sku__type--hybrid { background: var(--avc-green); color: var(--avc-green-text); }
+  .av-sku__thc strong { font-weight: 700; color: var(--avc-title); }
+  .av-sku__coa { color: var(--avc-accent); text-decoration: underline; text-underline-offset: 2px; }
+  .av-sku__coa--pending { color: var(--avc-muted); text-decoration: none; opacity: 0.75; }
+  .av-qty {
+    grid-area: qty;
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid rgba(138,90,55,0.35);
+    border-radius: 999px;
+    background: var(--avc-bg);
+    overflow: hidden;
+  }
+  .av-qty button {
+    appearance: none;
+    border: 0;
+    background: none;
+    width: 34px;
+    height: 34px;
+    font-size: 1.05rem;
+    color: var(--avc-title);
+    cursor: pointer;
+  }
+  .av-qty button:hover { background: rgba(0,0,0,0.05); }
+  .av-qty input {
+    width: 42px;
+    height: 34px;
+    border: 0;
+    background: none;
+    text-align: center;
+    font: inherit;
+    font-size: 0.9rem;
+    color: var(--avc-title);
+    -moz-appearance: textfield;
+  }
+  .av-qty input::-webkit-outer-spin-button,
+  .av-qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+  /* ============ Order bar ============ */
+  .av-orderbar {
+    position: fixed;
+    left: 50%;
+    bottom: 16px;
+    transform: translateX(-50%);
+    z-index: 90;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background: var(--avc-dark);
+    color: #FFF3DC;
+    border-radius: 999px;
+    padding: 0.55rem 0.55rem 0.55rem 1.25rem;
+    box-shadow: 0 12px 36px rgba(0,0,0,0.3);
+    font-size: 0.82rem;
+    max-width: calc(100% - 32px);
+    box-sizing: border-box;
+  }
+  .av-orderbar[hidden] { display: none; }
+  .av-orderbar a {
+    background: var(--avc-accent);
+    color: #FFF3DC;
+    text-decoration: none;
+    border-radius: 999px;
+    padding: 0.6rem 1.1rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  /* ============ VIEW 4 — Order request ============ */
+  .av-order__intro { font-size: 0.88rem; line-height: 1.6; color: var(--avc-text); margin: 0 0 1.5rem; }
+  .av-order__lines { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 2rem; }
+  .av-order__line {
+    background: var(--avc-card-bg);
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 0.75rem;
+    align-items: center;
+  }
+  .av-order__line-name { font-family: "Young Serif", serif; color: var(--avc-title); font-size: 0.98rem; line-height: 1.2; }
+  .av-order__line-sub { display: block; font-family: "Source Serif 4", serif; font-size: 0.72rem; color: var(--avc-muted); margin-top: 0.2rem; }
+  .av-order__remove {
+    appearance: none;
+    border: 0;
+    background: none;
+    color: var(--avc-muted);
+    font-size: 1.3rem;
+    cursor: pointer;
+    line-height: 1;
+    padding: 0.25rem;
+  }
+  .av-order__empty { text-align: center; color: var(--avc-muted); font-size: 0.9rem; padding: 1.5rem 0 2rem; }
+  .av-order__form { display: grid; grid-template-columns: 1fr; gap: 0.9rem; }
+  .av-order__field label {
+    display: block;
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--avc-muted);
+    margin-bottom: 0.35rem;
+  }
+  .av-order__field input,
+  .av-order__field textarea {
+    width: 100%;
+    box-sizing: border-box;
+    background: #FFFDF7;
+    border: 1px solid rgba(138,90,55,0.3);
+    border-radius: 8px;
+    padding: 0.75rem 0.9rem;
+    font: inherit;
+    font-size: 0.95rem;
+    color: var(--avc-title);
+  }
+  .av-order__field textarea { min-height: 96px; resize: vertical; }
+  .av-order__field input:focus,
+  .av-order__field textarea:focus { outline: 2px solid rgba(204,65,55,0.35); outline-offset: 1px; }
+  .av-order__note { font-size: 0.78rem; line-height: 1.55; color: var(--avc-muted); margin: 0.25rem 0 0; }
+  .av-order__submit {
+    appearance: none;
+    border: 0;
+    background: var(--avc-accent);
+    color: #FFF3DC;
+    border-radius: 999px;
+    padding: 0.95rem 2rem;
+    font-family: "Source Serif 4", serif;
+    font-size: 0.82rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .av-order__submit[disabled] { opacity: 0.45; cursor: not-allowed; }
+  .av-order__msg {
+    border-radius: 10px;
+    padding: 1.1rem 1.25rem;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    margin-bottom: 1.5rem;
+  }
+  .av-order__msg--ok { background: var(--avc-green); color: var(--avc-green-text); }
+  .av-order__msg--err { background: rgba(204,65,55,0.12); color: #7A1F18; }
+  .av-order__msg ul { margin: 0.4rem 0 0; padding-left: 1.1rem; }
 
   /* ---- Disclaimer ---- */
   .av-catalog__disclaimer {
@@ -522,56 +624,35 @@
     font-size: 0.72rem;
     font-style: italic;
     color: var(--avc-muted);
-    opacity: 0.6;
+    opacity: 0.7;
     max-width: 760px;
     margin: 0 auto;
   }
 
   /* ---- Responsive ---- */
   @media screen and (max-width: 749px) {
-    .av-catalog__hero {
-      padding: 56px 20px 40px;
-    }
-    .av-catalog__hero-title {
-      font-size: clamp(2.8rem, 16vw, 5rem) !important;
-    }
+    .av-catalog__hero { padding: 56px 20px 40px; }
+    .av-catalog__hero-title { font-size: clamp(2.8rem, 16vw, 5rem) !important; }
     .av-catalog__eyebrow::before,
     .av-catalog__eyebrow::after { width: 22px; }
-    .av-catalog__cat-media {
-      width: 120px;
-      min-width: 120px;
-    }
-    .av-catalog__cat-card {
-      min-height: 130px;
-    }
-    .av-catalog__cat-desc {
-      display: none;
-    }
-    .av-catalog__modal {
-      max-height: 90vh;
-      border-radius: 16px 16px 0 0;
-    }
+    .av-catalog__cat-media { width: 120px; min-width: 120px; }
+    .av-catalog__cat-card { min-height: 130px; }
+    .av-catalog__cat-desc { display: none; }
+    .av-order__line { grid-template-columns: 1fr auto; }
+    .av-order__line .av-qty { grid-column: 1; justify-self: start; }
+    .av-order__remove { grid-column: 2; grid-row: 1; }
   }
-
   @media screen and (min-width: 750px) {
-    .av-catalog__overlay {
-      align-items: center;
-    }
-    .av-catalog__modal {
-      border-radius: 16px;
-      max-height: 80vh;
-    }
+    .av-detail__top { grid-template-columns: 300px 1fr; align-items: start; gap: 2rem; }
+    .av-order__form { grid-template-columns: 1fr 1fr; }
+    .av-order__field--full,
+    .av-order__note,
+    .av-order__submit { grid-column: 1 / -1; }
   }
-
   @media (prefers-reduced-motion: reduce) {
     .av-catalog__view { animation: none; }
-    .av-catalog__modal { animation: none; }
     .av-catalog__cat-media img { transition: none; }
   }
-
-  /* hide scrollbar inside modal */
-  .av-catalog__modal::-webkit-scrollbar { display: none; }
-  .av-catalog__modal { -ms-overflow-style: none; scrollbar-width: none; }
 {%- endstyle -%}
 
 {%- comment -%} ---- Hero ---- {%- endcomment -%}
@@ -590,134 +671,102 @@
   </div>
 {%- endif -%}
 
-<div class="av-catalog-section">
+{%- assign brand_label = section.settings.card_label | default: 'Avio Supply Co.' -%}
+
+<div class="av-catalog-section" id="av-catalog">
   <div class="page-width">
 
-    {%- comment -%} Category definitions {%- endcomment -%}
     {%- assign cat_keys   = 'type-vape,type-preroll,type-concentrate,type-edible' | split: ',' -%}
     {%- assign cat_labels = 'Vapes,Pre-Rolls,Concentrates,Edibles' | split: ',' -%}
-    {%- assign cat_descs  = 'Premium cannabis vapes — distillate | live resin | and live rosin formulations.~Hand-selected flower carefully packed for an even burn and consistent draw.~Solventless and solvent-based extracts for the discerning connoisseur.~Precisely dosed fruit-flavored cannabis edibles.' | split: '~' -%}
+    {%- assign cat_descs  = 'Live rosin and live resin vapes — all-in-ones and 510 cartridges.~Hand-selected flower and infused pre-rolls, packed for an even burn.~Solventless and solvent-based extracts for the discerning connoisseur.~Precisely dosed fruit-flavored cannabis edibles.' | split: '~' -%}
+    {%- assign products = section.settings.collection.products -%}
 
     {%- if section.settings.collection != blank -%}
 
-      {%- comment -%} ============================================
-         VIEW 1 — Category Cards (stacked)
-         ============================================ {%- endcomment -%}
+      {%- comment -%} ============ VIEW 1 — Categories ============ {%- endcomment -%}
       <div id="av-catalog-categories" class="av-catalog__view">
         <div class="av-catalog__section-intro">
           <p class="av-catalog__section-eyebrow">Current Inventory</p>
           <h2 class="av-catalog__section-title">Product Catalog</h2>
-          <p class="av-catalog__section-desc">Select a category below to browse available strains and SKUs.</p>
+          <p class="av-catalog__section-desc">Select a category to see each product's flavors, THC and lab results.</p>
         </div>
 
-        <div class="av-catalog__cat-stack">
+        <div class="av-catalog__cat-stack av-catalog__pad">
           {%- for i in (0..3) -%}
-            {%- assign cat_tag   = cat_keys[i] -%}
-            {%- assign cat_label = cat_labels[i] -%}
-            {%- assign cat_desc  = cat_descs[i] -%}
+            {%- assign cat_tag = cat_keys[i] -%}
             {%- assign cat_count = 0 -%}
+            {%- assign cat_stock = 0 -%}
             {%- assign cat_image = nil -%}
             {%- assign cat_stock_image = nil -%}
 
-            {%- for product in section.settings.collection.products -%}
-              {%- if product.tags contains cat_tag -%}
-                {%- assign cat_count = cat_count | plus: 1 -%}
-                {%- assign p_img = product.featured_image | default: product.images.first -%}
-                {%- if cat_image == nil and p_img != blank -%}
-                  {%- assign cat_image = p_img -%}
-                {%- endif -%}
-                {%- if cat_stock_image == nil and product.tags contains 'in-stock' and p_img != blank -%}
-                  {%- assign cat_stock_image = p_img -%}
-                {%- endif -%}
+            {%- for product in products -%}
+              {%- unless product.tags contains cat_tag -%}{%- continue -%}{%- endunless -%}
+              {%- capture st -%}{% render 'avion-wholesale-status', product: product, blocks: section.blocks %}{%- endcapture -%}
+              {%- if st == 'hidden' -%}{%- continue -%}{%- endif -%}
+              {%- assign cat_count = cat_count | plus: 1 -%}
+              {%- assign p_img = product.featured_image | default: product.images.first -%}
+              {%- if cat_image == nil and p_img != blank -%}{%- assign cat_image = p_img -%}{%- endif -%}
+              {%- if st == 'in_stock' -%}
+                {%- assign cat_stock = cat_stock | plus: 1 -%}
+                {%- if cat_stock_image == nil and p_img != blank -%}{%- assign cat_stock_image = p_img -%}{%- endif -%}
               {%- endif -%}
             {%- endfor -%}
 
             {%- assign hero_img = cat_stock_image | default: cat_image -%}
 
             {%- if cat_count > 0 -%}
-              <button class="av-catalog__cat-card" data-category="{{ cat_tag }}" aria-label="Browse {{ cat_label }}">
+              <a class="av-catalog__cat-card" href="#{{ cat_tag }}" aria-label="Browse {{ cat_labels[i] }}">
                 <div class="av-catalog__cat-media">
                   {%- if hero_img != blank -%}
-                    <img
-                      srcset="
-                        {{ hero_img | image_url: width: 300 }} 300w,
-                        {{ hero_img | image_url: width: 500 }} 500w
-                      "
-                      sizes="180px"
-                      src="{{ hero_img | image_url: width: 400 }}"
-                      alt="{{ cat_label }}"
-                      loading="lazy"
-                      width="{{ hero_img.width }}"
-                      height="{{ hero_img.height }}"
-                    >
+                    {{ hero_img | image_url: width: 500 | image_tag: loading: 'lazy', sizes: '(min-width: 750px) 180px, 120px', widths: '300,500', alt: cat_labels[i] }}
                   {%- else -%}
                     {{ 'collection-1' | placeholder_svg_tag: 'placeholder-svg' }}
                   {%- endif -%}
                 </div>
                 <div class="av-catalog__cat-info">
-                  <p class="av-catalog__cat-count">{{ cat_count }} {{ cat_count | pluralize: 'strain', 'strains' }}</p>
-                  <h3 class="av-catalog__cat-label">{{ cat_label }}</h3>
-                  <p class="av-catalog__cat-desc">{{ cat_desc }}</p>
-                  <p class="av-catalog__cat-link">View strains <span aria-hidden="true">&rsaquo;</span></p>
+                  <p class="av-catalog__cat-count">
+                    {{- cat_count }} {{ cat_count | pluralize: 'product', 'products' -}}
+                    {%- if cat_stock > 0 %} · {{ cat_stock }} in stock{% endif -%}
+                  </p>
+                  <h3 class="av-catalog__cat-label">{{ cat_labels[i] }}</h3>
+                  <p class="av-catalog__cat-desc">{{ cat_descs[i] }}</p>
+                  <p class="av-catalog__cat-link">View products <span aria-hidden="true">&rsaquo;</span></p>
                 </div>
-              </button>
+              </a>
             {%- endif -%}
           {%- endfor -%}
         </div>
       </div>
 
-      {%- comment -%} ============================================
-         VIEW 2 — Product / Strain List
-         ============================================ {%- endcomment -%}
-      <div id="av-catalog-list" class="av-catalog__view" style="display:none">
-        <div class="av-catalog__list-header">
-          <button class="av-catalog__back" id="av-catalog-back-cats">
-            <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
-            Back to Categories
-          </button>
-          <h2 class="av-catalog__list-heading" id="av-catalog-list-heading"></h2>
-          <p class="av-catalog__list-count" id="av-catalog-list-count"></p>
-        </div>
+      {%- comment -%} ============ VIEW 2 — Products in a category ============ {%- endcomment -%}
+      <div id="av-catalog-list" class="av-catalog__view av-catalog__pad" hidden>
+        <a class="av-catalog__back" href="#">
+          <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+          All categories
+        </a>
+        <h2 class="av-catalog__list-heading" id="av-catalog-list-heading"></h2>
+        <p class="av-catalog__list-count" id="av-catalog-list-count"></p>
 
-        <div class="av-catalog__product-list" id="av-catalog-product-list">
-          {%- comment -%} In-stock first, then coming-soon {%- endcomment -%}
+        <div class="av-catalog__product-list">
+          {%- comment -%} In stock first, then coming soon {%- endcomment -%}
           {%- for pass in (0..1) -%}
-            {%- for product in section.settings.collection.products -%}
-              {%- assign is_in_stock = false -%}
-              {%- if product.tags contains 'in-stock' -%}
-                {%- assign is_in_stock = true -%}
-              {%- endif -%}
-
-              {%- if pass == 0 and is_in_stock == false -%}{%- continue -%}{%- endif -%}
-              {%- if pass == 1 and is_in_stock -%}{%- continue -%}{%- endif -%}
+            {%- for product in products -%}
+              {%- capture st -%}{% render 'avion-wholesale-status', product: product, blocks: section.blocks %}{%- endcapture -%}
+              {%- if st == 'hidden' -%}{%- continue -%}{%- endif -%}
+              {%- if pass == 0 and st != 'in_stock' -%}{%- continue -%}{%- endif -%}
+              {%- if pass == 1 and st == 'in_stock' -%}{%- continue -%}{%- endif -%}
 
               {%- assign product_cats = '' -%}
               {%- for tag in product.tags -%}
-                {%- if tag contains 'type-' -%}
-                  {%- assign product_cats = product_cats | append: tag | append: ' ' -%}
-                {%- endif -%}
+                {%- if tag contains 'type-' -%}{%- assign product_cats = product_cats | append: tag | append: ' ' -%}{%- endif -%}
               {%- endfor -%}
-
+              {%- if product_cats == blank -%}{%- continue -%}{%- endif -%}
               {%- assign card_image = product.featured_image | default: product.images.first -%}
 
-              <button
-                class="av-catalog__product-row"
-                data-categories="{{ product_cats | strip }}"
-                data-product-title="{{ product.title | escape }}"
-                data-product-desc="{{ product.description | strip_html | escape }}"
-                data-product-image="{% if card_image != blank %}{{ card_image | image_url: width: 800 }}{% endif %}"
-                data-product-image-alt="{{ card_image.alt | default: product.title | escape }}"
-                data-in-stock="{{ is_in_stock }}"
-              >
+              <a class="av-catalog__product-row" href="#sku-{{ product.handle }}" data-categories="{{ product_cats | strip }}" data-in-stock="{% if st == 'in_stock' %}true{% else %}false{% endif %}">
                 <div class="av-catalog__row-thumb">
                   {%- if card_image != blank -%}
-                    <img
-                      src="{{ card_image | image_url: width: 120 }}"
-                      alt="{{ product.title | escape }}"
-                      loading="lazy"
-                      width="48"
-                      height="48"
-                    >
+                    {{ card_image | image_url: width: 120 | image_tag: loading: 'lazy', width: 48, height: 48, alt: product.title }}
                   {%- else -%}
                     {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
                   {%- endif -%}
@@ -725,43 +774,220 @@
                 <div class="av-catalog__row-info">
                   <span class="av-catalog__row-title">{{ product.title }}</span>
                   <span class="av-catalog__row-meta">
-                    {%- if is_in_stock -%}
-                      <span class="av-catalog__row-badge av-catalog__row-badge--in-stock">In Stock</span>
+                    {%- if st == 'in_stock' -%}
+                      <span class="av-badge av-badge--in-stock">In Stock</span>
                     {%- else -%}
-                      <span class="av-catalog__row-badge av-catalog__row-badge--coming">Coming Soon</span>
+                      <span class="av-badge av-badge--coming">Coming Soon</span>
                     {%- endif -%}
                   </span>
                 </div>
                 <span class="av-catalog__row-arrow" aria-hidden="true">&rsaquo;</span>
-              </button>
+              </a>
             {%- endfor -%}
           {%- endfor -%}
         </div>
       </div>
 
-      {%- comment -%} ============================================
-         VIEW 3 — Product Detail (Modal Overlay)
-         ============================================ {%- endcomment -%}
-      <div class="av-catalog__overlay" id="av-catalog-overlay">
-        <div class="av-catalog__modal" id="av-catalog-modal">
-          <div class="av-catalog__modal-header">
-            <div class="av-catalog__modal-title-group">
-              <p class="av-catalog__modal-label" id="av-catalog-modal-label">{{ section.settings.card_label | default: 'Avio Supply Co.' }}</p>
-              <h2 class="av-catalog__modal-title" id="av-catalog-modal-title"></h2>
-              <span class="av-catalog__modal-badge" id="av-catalog-modal-badge"></span>
+      {%- comment -%} ============ VIEW 3 — Product detail + SKUs ============ {%- endcomment -%}
+      <div id="av-catalog-detail" class="av-catalog__view av-catalog__pad" hidden>
+        <a class="av-catalog__back" href="#" id="av-detail-back">
+          <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+          <span id="av-detail-back-label">Back</span>
+        </a>
+
+        {%- for product in products -%}
+          {%- capture st -%}{% render 'avion-wholesale-status', product: product, blocks: section.blocks %}{%- endcapture -%}
+          {%- if st == 'hidden' -%}{%- continue -%}{%- endif -%}
+
+          {%- assign first_cat = '' -%}
+          {%- for tag in product.tags -%}
+            {%- if tag contains 'type-' -%}{%- assign first_cat = tag -%}{%- break -%}{%- endif -%}
+          {%- endfor -%}
+          {%- if first_cat == blank -%}{%- continue -%}{%- endif -%}
+
+          {%- assign sku_block = nil -%}
+          {%- for b in section.blocks -%}
+            {%- if b.type == 'product_skus' and b.settings.product != blank and b.settings.product.handle == product.handle -%}
+              {%- assign sku_block = b -%}{%- break -%}
+            {%- endif -%}
+          {%- endfor -%}
+
+          {%- comment -%} SKU lines "Flavor | Type | THC % | COA link", from the block, else from the variants {%- endcomment -%}
+          {%- if sku_block != nil and sku_block.settings.skus != blank -%}
+            {%- assign sku_src = sku_block.settings.skus | newline_to_br | replace: '<br />', '~~' -%}
+          {%- else -%}
+            {%- capture sku_src -%}
+              {%- unless product.has_only_default_variant -%}
+                {%- for v in product.variants -%}
+                  {%- if v.title contains ' (' -%}
+                    {%- assign vparts = v.title | split: ' (' -%}
+                    {{- vparts[0] }} | {{ vparts[1] | remove: ')' -}}
+                  {%- else -%}
+                    {{- v.title -}}
+                  {%- endif -%}~~
+                {%- endfor -%}
+              {%- endunless -%}
+            {%- endcapture -%}
+          {%- endif -%}
+          {%- assign sku_lines = sku_src | split: '~~' -%}
+          {%- assign detail_image = product.featured_image | default: product.images.first -%}
+
+          <article class="av-detail" id="av-detail-{{ product.handle }}" data-handle="{{ product.handle }}" data-category="{{ first_cat }}" hidden>
+            <div class="av-detail__top">
+              <div class="av-detail__image">
+                {%- if detail_image != blank -%}
+                  {{ detail_image | image_url: width: 800 | image_tag: loading: 'lazy', sizes: '(min-width: 750px) 300px, 100vw', widths: '400,600,800', alt: product.title }}
+                {%- else -%}
+                  {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
+                {%- endif -%}
+              </div>
+              <div>
+                <p class="av-detail__label">{{ brand_label }}</p>
+                <h2 class="av-detail__title">{{ product.title }}</h2>
+                {%- if st == 'in_stock' -%}
+                  <span class="av-badge av-badge--in-stock">In Stock</span>
+                  {%- if product.description != blank -%}
+                    <div class="av-detail__desc">{{ product.description }}</div>
+                  {%- endif -%}
+                {%- else -%}
+                  <span class="av-badge av-badge--coming">Coming Soon</span>
+                {%- endif -%}
+              </div>
             </div>
-            <button class="av-catalog__modal-close" id="av-catalog-modal-close" aria-label="Close">&times;</button>
-          </div>
-          <div class="av-catalog__modal-image">
-            <img id="av-catalog-modal-img" src="" alt="">
-          </div>
-          <p class="av-catalog__modal-desc" id="av-catalog-modal-desc"></p>
-        </div>
+
+            {%- if st != 'in_stock' -%}
+              <div class="av-detail__empty">
+                <strong>Coming soon</strong>
+                Flavors and lab results for this line will be listed here once it's available.
+              </div>
+            {%- else -%}
+              {%- assign sku_total = 0 -%}
+              {%- capture sku_rows -%}
+                {%- for raw in sku_lines -%}
+                  {%- assign line = raw | strip -%}
+                  {%- if line == blank -%}{%- continue -%}{%- endif -%}
+                  {%- assign parts = line | split: '|' -%}
+                  {%- assign flavor = parts[0] | strip -%}
+                  {%- if flavor == blank -%}{%- continue -%}{%- endif -%}
+                  {%- assign strain = parts[1] | strip -%}
+                  {%- assign strain_d = strain | downcase -%}
+                  {%- assign strain_cls = '' -%}
+                  {%- if strain_d contains 'indica' -%}{%- assign strain_cls = 'indica' -%}
+                  {%- elsif strain_d contains 'sativa' -%}{%- assign strain_cls = 'sativa' -%}
+                  {%- elsif strain_d contains 'hybrid' -%}{%- assign strain_cls = 'hybrid' -%}
+                  {%- endif -%}
+                  {%- assign thc = parts[2] | strip -%}
+                  {%- if thc != blank -%}{%- unless thc contains '%' -%}{%- assign thc = thc | append: '%' -%}{%- endunless -%}{%- endif -%}
+                  {%- assign coa = parts[3] | strip -%}
+                  {%- assign sku_total = sku_total | plus: 1 -%}
+                  {%- capture sku_key -%}{{ product.handle }}::{{ flavor | handleize }}{%- endcapture -%}
+                  <div class="av-sku">
+                    <span class="av-sku__name">{{ flavor }}</span>
+                    <span class="av-sku__meta">
+                      {%- if strain != blank -%}
+                        <span class="av-sku__type{% if strain_cls != blank %} av-sku__type--{{ strain_cls }}{% endif %}">{{ strain }}</span>
+                      {%- endif -%}
+                      <span class="av-sku__thc">THC <strong>{% if thc != blank %}{{ thc }}{% else %}—{% endif %}</strong></span>
+                      {%- if coa != blank -%}
+                        <a class="av-sku__coa" href="{{ coa }}" target="_blank" rel="noopener">View COA ↗</a>
+                      {%- else -%}
+                        <span class="av-sku__coa av-sku__coa--pending">COA pending</span>
+                      {%- endif -%}
+                    </span>
+                    {%- if section.settings.enable_order -%}
+                      <span class="av-qty" data-key="{{ sku_key }}" data-product="{{ product.title | escape }}" data-flavor="{{ flavor | escape }}" data-strain="{{ strain | escape }}" data-thc="{{ thc | escape }}">
+                        <button type="button" data-step="-1" aria-label="Fewer {{ flavor | escape }}">−</button>
+                        <input type="number" min="0" step="1" inputmode="numeric" value="0" aria-label="{{ flavor | escape }} quantity">
+                        <button type="button" data-step="1" aria-label="More {{ flavor | escape }}">+</button>
+                      </span>
+                    {%- endif -%}
+                  </div>
+                {%- endfor -%}
+              {%- endcapture -%}
+
+              {%- if sku_total > 0 -%}
+                <div class="av-sku__heading">
+                  <h3>Available SKUs</h3>
+                  <span>{{ sku_total }} {{ sku_total | pluralize: 'flavor', 'flavors' }}</span>
+                </div>
+                <div class="av-sku__list">{{ sku_rows }}</div>
+              {%- else -%}
+                <div class="av-detail__empty">
+                  <strong>Flavors coming soon</strong>
+                  The SKU list for this product is being updated.
+                </div>
+              {%- endif -%}
+            {%- endif -%}
+          </article>
+        {%- endfor -%}
       </div>
 
-      <p class="av-catalog__disclaimer">
-        {{ section.settings.disclaimer | default: '* Products are not sold on this website. Find us at your local Minnesota dispensary.' }}
-      </p>
+      {%- if section.settings.enable_order -%}
+        {%- comment -%} ============ VIEW 4 — Order request (Shopify contact form) ============ {%- endcomment -%}
+        <div id="av-catalog-order" class="av-catalog__view av-catalog__pad" hidden>
+          <a class="av-catalog__back" href="#" id="av-order-back">
+            <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+            Keep browsing
+          </a>
+          <h2 class="av-catalog__list-heading">{{ section.settings.order_heading }}</h2>
+          {%- if section.settings.order_intro != blank -%}
+            <p class="av-order__intro">{{ section.settings.order_intro }}</p>
+          {%- endif -%}
+
+          {%- form 'contact', id: 'av-wholesale-order' -%}
+            {%- if form.posted_successfully? -%}
+              <div class="av-order__msg av-order__msg--ok" data-order-state="success" role="status">
+                {{ section.settings.order_success }}
+              </div>
+            {%- elsif form.errors -%}
+              <div class="av-order__msg av-order__msg--err" data-order-state="error" role="alert">
+                Please check the form and try again.
+                {{ form.errors | default_errors }}
+              </div>
+            {%- endif -%}
+
+            <div class="av-order__lines" id="av-order-lines"></div>
+            <p class="av-order__empty" id="av-order-empty" hidden>No items yet. Open a product and pick quantities to start an order.</p>
+
+            <input type="hidden" name="contact[Form]" value="Wholesale order request">
+            <textarea name="contact[body]" id="av-order-body" hidden aria-hidden="true" tabindex="-1"></textarea>
+
+            <div class="av-order__form">
+              <div class="av-order__field">
+                <label for="av-order-name">Your name *</label>
+                <input id="av-order-name" type="text" name="contact[name]" autocomplete="name" required value="{{ form.name }}">
+              </div>
+              <div class="av-order__field">
+                <label for="av-order-business">Dispensary / business *</label>
+                <input id="av-order-business" type="text" name="contact[Business]" autocomplete="organization" required>
+              </div>
+              <div class="av-order__field">
+                <label for="av-order-email">Email *</label>
+                <input id="av-order-email" type="email" name="contact[email]" autocomplete="email" required value="{{ form.email }}">
+              </div>
+              <div class="av-order__field">
+                <label for="av-order-phone">Phone</label>
+                <input id="av-order-phone" type="tel" name="contact[phone]" autocomplete="tel">
+              </div>
+              <div class="av-order__field av-order__field--full">
+                <label for="av-order-notes">Notes</label>
+                <textarea id="av-order-notes" name="contact[Notes]" placeholder="License number, delivery timing, anything else we should know"></textarea>
+              </div>
+              <p class="av-order__note">No payment is taken online. This sends your order request to our team, and we'll contact you by phone or email to confirm availability, pricing and delivery.</p>
+              <button type="submit" class="av-order__submit" id="av-order-submit">Send order request</button>
+            </div>
+          {%- endform -%}
+        </div>
+
+        <div class="av-orderbar" id="av-orderbar" hidden>
+          <span id="av-orderbar-count"></span>
+          <a href="#order">Review order</a>
+        </div>
+      {%- endif -%}
+
+      {%- if section.settings.disclaimer != blank -%}
+        <p class="av-catalog__disclaimer">{{ section.settings.disclaimer }}</p>
+      {%- endif -%}
 
     {%- else -%}
       <div class="av-catalog__section-intro">
@@ -769,148 +995,223 @@
         <h2 class="av-catalog__section-title">Product Catalog</h2>
         <p class="av-catalog__section-desc">Select a collection in the section settings.</p>
       </div>
-      <div class="av-catalog__cat-stack" style="padding:0 1.5rem">
-        {%- for i in (1..3) -%}
-          <div class="av-catalog__cat-card" style="cursor:default;pointer-events:none">
-            <div class="av-catalog__cat-media">
-              {{ 'collection-1' | placeholder_svg_tag: 'placeholder-svg' }}
-            </div>
-            <div class="av-catalog__cat-info">
-              <p class="av-catalog__cat-count" style="color:rgba(0,0,0,0.25)">0 strains</p>
-              <h3 class="av-catalog__cat-label">Category</h3>
-              <p class="av-catalog__cat-link" style="opacity:0.3">View strains &rsaquo;</p>
-            </div>
-          </div>
-        {%- endfor -%}
-      </div>
     {%- endif -%}
 
   </div>
 </div>
 
-{%- comment -%} ---- Client-side navigation ---- {%- endcomment -%}
 <script>
   (function() {
-    var catsView    = document.getElementById('av-catalog-categories');
-    var listView    = document.getElementById('av-catalog-list');
-    var overlay     = document.getElementById('av-catalog-overlay');
-    if (!catsView || !listView || !overlay) return;
-
-    var listHeading = document.getElementById('av-catalog-list-heading');
-    var listCount   = document.getElementById('av-catalog-list-count');
-    var productRows = document.querySelectorAll('.av-catalog__product-row');
-    var currentCat  = '';
+    var root = document.getElementById('av-catalog');
+    if (!root) return;
+    var views = {
+      cats:   document.getElementById('av-catalog-categories'),
+      list:   document.getElementById('av-catalog-list'),
+      detail: document.getElementById('av-catalog-detail'),
+      order:  document.getElementById('av-catalog-order')
+    };
+    if (!views.cats) return;
 
     var catLabels = {
-      'type-vape':        'Vapes',
-      'type-preroll':     'Pre-Rolls',
+      'type-vape': 'Vapes',
+      'type-preroll': 'Pre-Rolls',
       'type-concentrate': 'Concentrates',
-      'type-edible':      'Edibles'
+      'type-edible': 'Edibles'
     };
+    var rows = root.querySelectorAll('.av-catalog__product-row');
+    var lastCat = '';
 
-    function showView(view) {
-      [catsView, listView].forEach(function(v) { v.style.display = 'none'; });
-      view.style.display = '';
-      view.style.animation = 'none';
-      view.offsetHeight;
-      view.style.animation = '';
+    /* ---------- Order basket (kept in localStorage) ---------- */
+    var STORE = 'avioWholesaleOrder';
+    var order = {};
+    try { order = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { order = {}; }
+    function save() { try { localStorage.setItem(STORE, JSON.stringify(order)); } catch (e) {} }
+    function totalUnits() {
+      var n = 0;
+      Object.keys(order).forEach(function(k) { n += order[k].qty; });
+      return n;
     }
-
-    /* Category click → product list */
-    document.querySelectorAll('.av-catalog__cat-card').forEach(function(card) {
-      card.addEventListener('click', function() {
-        currentCat = card.getAttribute('data-category');
-        listHeading.textContent = catLabels[currentCat] || currentCat;
-
-        var visible = 0;
-        productRows.forEach(function(row) {
-          var cats = (row.getAttribute('data-categories') || '').split(' ');
-          var show = cats.indexOf(currentCat) !== -1;
-          row.style.display = show ? '' : 'none';
-          if (show) visible++;
-        });
-        listCount.textContent = visible + ' ' + (visible === 1 ? 'strain' : 'strains') + ' available';
-
-        showView(listView);
-        history.pushState(null, '', '#' + currentCat);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      });
-    });
-
-    /* Back to categories */
-    document.getElementById('av-catalog-back-cats').addEventListener('click', function() {
-      showView(catsView);
-      history.pushState(null, '', window.location.pathname);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
-
-    /* Product row click → open modal */
-    productRows.forEach(function(row) {
-      row.addEventListener('click', function() {
-        var img = document.getElementById('av-catalog-modal-img');
-        var imgSrc = row.getAttribute('data-product-image');
-        var imgWrap = img.parentElement;
-        if (imgSrc) {
-          img.src = imgSrc;
-          img.alt = row.getAttribute('data-product-image-alt');
-          imgWrap.style.display = '';
-        } else {
-          imgWrap.style.display = 'none';
-        }
-
-        document.getElementById('av-catalog-modal-title').textContent =
-          row.getAttribute('data-product-title');
-        document.getElementById('av-catalog-modal-desc').textContent =
-          row.getAttribute('data-product-desc');
-
-        var badge = document.getElementById('av-catalog-modal-badge');
-        if (row.getAttribute('data-in-stock') === 'true') {
-          badge.textContent = 'In Stock';
-          badge.className = 'av-catalog__modal-badge av-catalog__modal-badge--in-stock';
-        } else {
-          badge.textContent = 'Coming Soon';
-          badge.className = 'av-catalog__modal-badge av-catalog__modal-badge--coming';
-        }
-
-        overlay.classList.add('is-open');
-        document.body.style.overflow = 'hidden';
-      });
-    });
-
-    /* Close modal */
-    function closeModal() {
-      overlay.classList.remove('is-open');
-      document.body.style.overflow = '';
+    function setQty(key, info, qty) {
+      qty = Math.max(0, Math.min(9999, parseInt(qty, 10) || 0));
+      if (qty === 0 || !info) { delete order[key]; }
+      else {
+        order[key] = order[key] || info;
+        order[key].qty = qty;
+      }
+      save();
+      syncAll();
     }
-    document.getElementById('av-catalog-modal-close').addEventListener('click', closeModal);
-    overlay.addEventListener('click', function(e) {
-      if (e.target === overlay) closeModal();
-    });
-    document.addEventListener('keydown', function(e) {
-      if (e.key === 'Escape' && overlay.classList.contains('is-open')) closeModal();
-    });
+    function infoFrom(el) {
+      return {
+        product: el.getAttribute('data-product'),
+        flavor:  el.getAttribute('data-flavor'),
+        strain:  el.getAttribute('data-strain'),
+        thc:     el.getAttribute('data-thc'),
+        qty: 0
+      };
+    }
+    function describe(item) {
+      var bits = [];
+      if (item.strain) bits.push(item.strain);
+      if (item.thc) bits.push('THC ' + item.thc);
+      return bits.join(', ');
+    }
+    function syncAll() {
+      root.querySelectorAll('.av-qty[data-key]').forEach(function(q) {
+        var key = q.getAttribute('data-key');
+        var qty = order[key] ? order[key].qty : 0;
+        var input = q.querySelector('input');
+        if (document.activeElement !== input) input.value = qty;
+        var sku = q.closest('.av-sku');
+        if (sku) sku.classList.toggle('is-selected', qty > 0);
+      });
+      var bar = document.getElementById('av-orderbar');
+      var units = totalUnits();
+      var lines = Object.keys(order).length;
+      if (bar) {
+        bar.hidden = units === 0 || (views.order && !views.order.hidden);
+        document.getElementById('av-orderbar-count').textContent =
+          units + (units === 1 ? ' unit' : ' units') + ' · ' + lines + (lines === 1 ? ' SKU' : ' SKUs');
+      }
+      renderOrder();
+    }
+    function renderOrder() {
+      var wrap = document.getElementById('av-order-lines');
+      if (!wrap) return;
+      var keys = Object.keys(order);
+      wrap.innerHTML = '';
+      keys.forEach(function(key) {
+        var item = order[key];
+        var line = document.createElement('div');
+        line.className = 'av-order__line';
+        var name = document.createElement('div');
+        name.className = 'av-order__line-name';
+        name.textContent = item.flavor;
+        var sub = document.createElement('span');
+        sub.className = 'av-order__line-sub';
+        sub.textContent = item.product + (describe(item) ? ' · ' + describe(item) : '');
+        name.appendChild(sub);
+        var q = document.createElement('span');
+        q.className = 'av-qty';
+        q.setAttribute('data-order-key', key);
+        q.innerHTML = '<button type="button" data-step="-1" aria-label="Fewer">−</button>' +
+                      '<input type="number" min="0" step="1" inputmode="numeric" aria-label="Quantity">' +
+                      '<button type="button" data-step="1" aria-label="More">+</button>';
+        q.querySelector('input').value = item.qty;
+        var rm = document.createElement('button');
+        rm.type = 'button';
+        rm.className = 'av-order__remove';
+        rm.setAttribute('aria-label', 'Remove ' + item.flavor);
+        rm.setAttribute('data-remove', key);
+        rm.textContent = '×';
+        line.appendChild(name); line.appendChild(q); line.appendChild(rm);
+        wrap.appendChild(line);
+      });
+      var empty = document.getElementById('av-order-empty');
+      var submit = document.getElementById('av-order-submit');
+      if (empty) empty.hidden = keys.length > 0;
+      if (submit) submit.disabled = keys.length === 0;
 
-    /* Browser back/forward */
-    function applyHash() {
-      var hash = window.location.hash.replace('#', '');
-      if (hash && catLabels[hash]) {
-        currentCat = hash;
-        listHeading.textContent = catLabels[currentCat];
-        var visible = 0;
-        productRows.forEach(function(row) {
-          var cats = (row.getAttribute('data-categories') || '').split(' ');
-          var show = cats.indexOf(currentCat) !== -1;
-          row.style.display = show ? '' : 'none';
-          if (show) visible++;
+      var body = document.getElementById('av-order-body');
+      if (body) {
+        var text = keys.map(function(k) {
+          var it = order[k];
+          var d = describe(it);
+          return '- ' + it.product + ': ' + it.flavor + (d ? ' (' + d + ')' : '') + ' x ' + it.qty;
         });
-        listCount.textContent = visible + ' ' + (visible === 1 ? 'strain' : 'strains') + ' available';
-        showView(listView);
-      } else {
-        showView(catsView);
+        body.value = 'WHOLESALE ORDER REQUEST\n' + text.join('\n') + '\nTotal units: ' + totalUnits();
       }
     }
-    window.addEventListener('popstate', applyHash);
-    if (window.location.hash.replace('#', '')) applyHash();
+
+    root.addEventListener('click', function(e) {
+      var step = e.target.closest('.av-qty button[data-step]');
+      if (step) {
+        var q = step.closest('.av-qty');
+        var input = q.querySelector('input');
+        var next = (parseInt(input.value, 10) || 0) + parseInt(step.getAttribute('data-step'), 10);
+        var key = q.getAttribute('data-key') || q.getAttribute('data-order-key');
+        setQty(key, q.hasAttribute('data-key') ? infoFrom(q) : order[key], next);
+        return;
+      }
+      var rm = e.target.closest('[data-remove]');
+      if (rm) { setQty(rm.getAttribute('data-remove'), null, 0); }
+    });
+    root.addEventListener('change', function(e) {
+      var q = e.target.closest('.av-qty');
+      if (!q || e.target.tagName !== 'INPUT') return;
+      var key = q.getAttribute('data-key') || q.getAttribute('data-order-key');
+      setQty(key, q.hasAttribute('data-key') ? infoFrom(q) : order[key], e.target.value);
+    });
+
+    /* ---------- Views + hash routing ---------- */
+    function show(name) {
+      Object.keys(views).forEach(function(k) { if (views[k]) views[k].hidden = (k !== name); });
+      var v = views[name];
+      if (v) { v.style.animation = 'none'; v.offsetHeight; v.style.animation = ''; }
+      syncAll();
+    }
+    function scrollToCatalog() {
+      var top = root.getBoundingClientRect().top + window.pageYOffset - 80;
+      if (window.pageYOffset > top) window.scrollTo({ top: top, behavior: 'smooth' });
+    }
+    function showCategory(cat) {
+      lastCat = cat;
+      document.getElementById('av-catalog-list-heading').textContent = catLabels[cat] || cat;
+      var visible = 0, stock = 0;
+      rows.forEach(function(row) {
+        var on = (row.getAttribute('data-categories') || '').split(' ').indexOf(cat) !== -1;
+        row.hidden = !on;
+        if (on) { visible++; if (row.getAttribute('data-in-stock') === 'true') stock++; }
+      });
+      document.getElementById('av-catalog-list-count').textContent =
+        visible + (visible === 1 ? ' product' : ' products') + (stock ? ' · ' + stock + ' in stock' : '');
+      show('list');
+    }
+    function showDetail(handle) {
+      var found = null;
+      views.detail.querySelectorAll('.av-detail').forEach(function(d) {
+        var on = d.getAttribute('data-handle') === handle;
+        d.hidden = !on;
+        if (on) found = d;
+      });
+      if (!found) return false;
+      var cat = found.getAttribute('data-category');
+      lastCat = cat;
+      document.getElementById('av-detail-back').setAttribute('href', '#' + cat);
+      document.getElementById('av-detail-back-label').textContent = 'Back to ' + (catLabels[cat] || 'products');
+      show('detail');
+      return true;
+    }
+    function route(fromUser) {
+      var hash = decodeURIComponent(window.location.hash.replace('#', ''));
+      if (catLabels[hash]) { showCategory(hash); }
+      else if (hash.indexOf('sku-') === 0 && showDetail(hash.slice(4))) { /* shown */ }
+      else if (views.order && (hash === 'order' || hash === 'av-wholesale-order' || hash === 'contact_form')) {
+        document.getElementById('av-order-back').setAttribute('href', lastCat ? '#' + lastCat : '#');
+        show('order');
+      }
+      else { show('cats'); }
+      if (fromUser) scrollToCatalog();
+    }
+
+    /* After the form posts: clear the basket on success, reopen the form either way */
+    var state = root.querySelector('[data-order-state]');
+    if (state) {
+      if (state.getAttribute('data-order-state') === 'success') { order = {}; save(); }
+      history.replaceState(null, '', window.location.pathname + window.location.search + '#order');
+    }
+
+    var form = document.getElementById('av-wholesale-order');
+    if (form) {
+      form.addEventListener('submit', function(e) {
+        renderOrder();
+        if (Object.keys(order).length === 0) e.preventDefault();
+      });
+    }
+
+    window.addEventListener('hashchange', function() { route(true); });
+    route(false);
+    if (window.location.hash.length > 1) scrollToCatalog();
   })();
 </script>
 
@@ -919,101 +1220,88 @@
   "name": "Avion Wholesale Catalog",
   "tag": "section",
   "class": "section-avion-shop-grid",
+  "max_blocks": 50,
   "settings": [
-    {
-      "type": "header",
-      "content": "Hero header"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_hero",
-      "label": "Show hero header",
-      "default": true
-    },
-    {
-      "type": "text",
-      "id": "eyebrow",
-      "label": "Eyebrow",
-      "default": "Avio Supply Co."
-    },
-    {
-      "type": "text",
-      "id": "hero_title",
-      "label": "Hero title",
-      "default": "Wholesale"
-    },
+    { "type": "header", "content": "Hero header" },
+    { "type": "checkbox", "id": "show_hero", "label": "Show hero header", "default": true },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Avio Supply Co." },
+    { "type": "text", "id": "hero_title", "label": "Hero title", "default": "Wholesale" },
     {
       "type": "textarea",
       "id": "hero_subtitle",
       "label": "Hero subtitle",
       "default": "Explore our full lineup of cannabis products. Available at dispensaries across Minnesota."
     },
+    { "type": "header", "content": "Collection" },
+    { "type": "collection", "id": "collection", "label": "Collection" },
+    { "type": "text", "id": "card_label", "label": "Brand label on product view", "default": "Avio Supply Co." },
     {
-      "type": "header",
-      "content": "Collection"
-    },
-    {
-      "type": "collection",
-      "id": "collection",
-      "label": "Collection"
-    },
-    {
-      "type": "text",
-      "id": "card_label",
-      "label": "Brand label on detail view",
-      "default": "Avio Supply Co."
+      "type": "paragraph",
+      "content": "Add a \"Product SKUs\" block per product to set its availability and list its flavors, THC % and COA links. Products without a block use the in-stock tag and their variants."
     },
     {
       "type": "textarea",
       "id": "disclaimer",
       "label": "Disclaimer text",
-      "default": "* Products are not sold on this website. Find us at your local Minnesota dispensary."
+      "default": "* No payment is taken on this website. Order requests are confirmed directly by our team."
+    },
+    { "type": "header", "content": "Order request" },
+    {
+      "type": "checkbox",
+      "id": "enable_order",
+      "label": "Enable order requests",
+      "info": "Requests are emailed to the store's contact email (Settings > Notifications). No checkout.",
+      "default": true
+    },
+    { "type": "text", "id": "order_heading", "label": "Heading", "default": "Your order request" },
+    {
+      "type": "textarea",
+      "id": "order_intro",
+      "label": "Intro",
+      "default": "Review your quantities and leave your contact details. We'll reach out to confirm."
     },
     {
-      "type": "header",
-      "content": "Badge colors"
+      "type": "textarea",
+      "id": "order_success",
+      "label": "Success message",
+      "default": "Thanks, your order request was sent. Our team will contact you shortly to confirm."
     },
+    { "type": "header", "content": "Badge colors" },
+    { "type": "color", "id": "badge_stock_bg", "label": "In Stock badge background", "default": "#2D6A4F" },
+    { "type": "color", "id": "badge_stock_text", "label": "In Stock badge text", "default": "#FFFFFF" },
+    { "type": "header", "content": "Spacing" },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 120, "step": 4, "unit": "px", "label": "Top padding", "default": 56 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 120, "step": 4, "unit": "px", "label": "Bottom padding", "default": 72 }
+  ],
+  "blocks": [
     {
-      "type": "color",
-      "id": "badge_stock_bg",
-      "label": "In Stock badge background",
-      "default": "#2D6A4F"
-    },
-    {
-      "type": "color",
-      "id": "badge_stock_text",
-      "label": "In Stock badge text",
-      "default": "#FFFFFF"
-    },
-    {
-      "type": "header",
-      "content": "Spacing"
-    },
-    {
-      "type": "range",
-      "id": "padding_top",
-      "min": 0,
-      "max": 120,
-      "step": 4,
-      "unit": "px",
-      "label": "Top padding",
-      "default": 56
-    },
-    {
-      "type": "range",
-      "id": "padding_bottom",
-      "min": 0,
-      "max": 120,
-      "step": 4,
-      "unit": "px",
-      "label": "Bottom padding",
-      "default": 72
+      "type": "product_skus",
+      "name": "Product SKUs",
+      "settings": [
+        { "type": "product", "id": "product", "label": "Product" },
+        {
+          "type": "select",
+          "id": "status",
+          "label": "Availability",
+          "options": [
+            { "value": "auto", "label": "Automatic (in-stock tag)" },
+            { "value": "in_stock", "label": "In stock: show SKUs" },
+            { "value": "coming_soon", "label": "Coming soon: image only" },
+            { "value": "hidden", "label": "Hidden: not listed" }
+          ],
+          "default": "auto"
+        },
+        {
+          "type": "textarea",
+          "id": "skus",
+          "label": "SKUs",
+          "info": "One per line: Flavor | Indica/Sativa/Hybrid | THC % | COA link. Leave empty to use the product's variants."
+        }
+      ]
     }
   ],
   "presets": [
-    {
-      "name": "Avion Wholesale Catalog"
-    }
+    { "name": "Avion Wholesale Catalog" }
   ]
 }
 {% endschema %}

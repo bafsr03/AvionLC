@@ -1,0 +1,24 @@
+{%- comment -%}
+  Outputs the Wholesale availability of a product: in_stock | coming_soon | hidden.
+  A matching "Product SKUs" block on the Wholesale section wins; with no block
+  (or "Automatic"), the product's `in-stock` tag decides.
+
+  Usage: {%- capture st -%}{% render 'avion-wholesale-status', product: product, blocks: section.blocks %}{%- endcapture -%}
+{%- endcomment -%}
+{%- liquid
+  assign st = 'auto'
+  for b in blocks
+    if b.type == 'product_skus' and b.settings.product != blank and b.settings.product.handle == product.handle
+      assign st = b.settings.status
+      break
+    endif
+  endfor
+  if st == 'auto' or st == blank
+    if product.tags contains 'in-stock'
+      assign st = 'in_stock'
+    else
+      assign st = 'coming_soon'
+    endif
+  endif
+  echo st
+-%}

@@ -2,6 +2,67 @@
   "sections": {
     "shop_grid": {
       "type": "avion-shop-grid",
+      "blocks": {
+        "sku_live_rosin_aio": {
+          "type": "product_skus",
+          "settings": {
+            "product": "live-rosin-all-in-one-vape",
+            "status": "in_stock",
+            "skus": "Mendo Banana | Indica |  | \nPush Pop Sorbet | Hybrid |  | \nGummy Pop | Hybrid |  | "
+          }
+        },
+        "sku_live_rosin_cart": {
+          "type": "product_skus",
+          "settings": {
+            "product": "live-rosin-cartridge-1",
+            "status": "in_stock",
+            "skus": "Rainbow Push Pop | Hybrid |  | "
+          }
+        },
+        "sku_infused_singles": {
+          "type": "product_skus",
+          "settings": {
+            "product": "infused-pre-rolls-singles",
+            "status": "in_stock",
+            "skus": "Turtle Taffy |  |  | \nAuto Pilot |  |  | "
+          }
+        },
+        "sku_live_resin_cart": {
+          "type": "product_skus",
+          "settings": { "product": "live-resin-cartridge-1", "status": "coming_soon", "skus": "" }
+        },
+        "sku_live_resin_aio": {
+          "type": "product_skus",
+          "settings": { "product": "live-resin-all-in-one-vape", "status": "coming_soon", "skus": "" }
+        },
+        "sku_live_resin_dabs": {
+          "type": "product_skus",
+          "settings": { "product": "live-resin-dabs", "status": "coming_soon", "skus": "" }
+        },
+        "sku_live_rosin_dabs": {
+          "type": "product_skus",
+          "settings": { "product": "live-rosin-dabs", "status": "coming_soon", "skus": "" }
+        },
+        "sku_distillate_cart": {
+          "type": "product_skus",
+          "settings": { "product": "distillate-cartridge-1", "status": "hidden", "skus": "" }
+        },
+        "sku_distillate_aio": {
+          "type": "product_skus",
+          "settings": { "product": "distillate-all-in-one-vape", "status": "hidden", "skus": "" }
+        }
+      },
+      "block_order": [
+        "sku_live_rosin_aio",
+        "sku_live_rosin_cart",
+        "sku_infused_singles",
+        "sku_live_resin_cart",
+        "sku_live_resin_aio",
+        "sku_live_resin_dabs",
+        "sku_live_rosin_dabs",
+        "sku_distillate_cart",
+        "sku_distillate_aio"
+      ],
       "settings": {
         "show_hero": true,
         "eyebrow": "Avio Supply Co.",
@@ -9,7 +70,11 @@
         "hero_subtitle": "Explore our full lineup of cannabis products. Available at dispensaries across Minnesota.",
         "collection": "cannabis",
         "card_label": "Avio Supply Co.",
-        "disclaimer": "* Products are not sold on this website. Find us at your local Minnesota dispensary.",
+        "disclaimer": "* No payment is taken on this website. Order requests are confirmed directly by our team.",
+        "enable_order": true,
+        "order_heading": "Your order request",
+        "order_intro": "Review your quantities and leave your contact details. We'll reach out to confirm.",
+        "order_success": "Thanks, your order request was sent. Our team will contact you shortly to confirm.",
         "badge_stock_bg": "#2D6A4F",
         "badge_stock_text": "#FFFFFF",
         "padding_top": 56,
