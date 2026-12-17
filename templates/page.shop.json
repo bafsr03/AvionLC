@@ -63,7 +63,7 @@
           "type": "product_skus",
           "settings": {
             "product": "distillate-cartridge-1",
-            "status": "hidden",
+            "status": "coming_soon",
             "skus": ""
           }
         },
@@ -71,7 +71,7 @@
           "type": "product_skus",
           "settings": {
             "product": "distillate-all-in-one-vape",
-            "status": "hidden",
+            "status": "coming_soon",
             "skus": ""
           }
         }
