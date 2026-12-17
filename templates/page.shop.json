@@ -8,7 +8,7 @@
           "settings": {
             "product": "live-rosin-all-in-one-vape",
             "status": "in_stock",
-            "skus": "Mendo Banana | Indica |  | \nPush Pop Sorbet | Hybrid |  | \nGummy Pop | Hybrid |  | "
+            "skus": "Mendo Banana | Indica | 64.0% | https://drive.google.com/file/d/1mtvn4xK0ozeEYCOKNtogWvYwKMWyy-2G/view\nPush Pop Sorbet | Hybrid | 68.4% | https://drive.google.com/file/d/1Cp530mPLyaXveHJ0_MpXRkxi9vPjsD9X/view\nGummy Pop | Hybrid | 70.1% | https://drive.google.com/file/d/1Fi7N2_Yq7t2oiOKsMpVkPfEurD9cVHcZ/view\nBlue Zushi |  | 71.7% | https://drive.google.com/file/d/14nw20uJbBj77KND0hw3pggxYyyohoWe6/view\nLemon Yacht Club |  | 71.2% | https://drive.google.com/file/d/1Jlp1sq217_9A3hVL5hK2CwBrp5h8-60x/view\nMexican Flan |  | 71.1% | https://drive.google.com/file/d/1t4cPfzQJtR55lhieaRfhfGneXSGNlVqa/view\nStrawberry Lemonade |  | 74.3% | https://drive.google.com/file/d/1JYJuIrfZd8h75ntX_htq4fjlEFGp4QaP/view\nToad Venom |  | 69.8% | https://drive.google.com/file/d/1uvup12OpSy0imx8R27nhTK-tAD2Nwlq2/view"
           }
         },
         "sku_live_rosin_cart": {
@@ -16,7 +16,7 @@
           "settings": {
             "product": "live-rosin-cartridge-1",
             "status": "in_stock",
-            "skus": "Rainbow Push Pop | Hybrid |  | "
+            "skus": "Rainbow Push Pop | Hybrid | 69.8% | https://drive.google.com/file/d/1u7xxTB4zLdWpu9MVnZz03NonB6di-7NS/view\nBig Lemon Cookies |  | 74.2% | https://drive.google.com/file/d/1THIbRGkpybBSlh44F4Uphv4GGAHUOdFN/view\nFat Bastard |  | 71.7% | https://drive.google.com/file/d/1j2-sVvmRUGoYKevmzt3Wq9C-3i6M0Mdt/view\nFruit by the Foot |  | 69.8% | https://drive.google.com/file/d/1L7UvMjUhxlCIfQzg3gTVrFBbwG5yOBBC/view\nGummi-Bear |  | 71.2% | https://drive.google.com/file/d/1dOr2r9_VBXijcwuwE6rqKc3ttO9fJRp6/view\nRaspberry Kush |  | 79.7% | https://drive.google.com/file/d/1JedmsKtmmD0rHIqoDfAfvRZWzAMpLgAA/view\nWalter's Widow |  | 72.0% | https://drive.google.com/file/d/1emLZlCRK8NgIlb58hOfHHiBneTet5Np_/view"
           }
         },
         "sku_infused_singles": {
@@ -24,32 +24,56 @@
           "settings": {
             "product": "infused-pre-rolls-singles",
             "status": "in_stock",
-            "skus": "Turtle Taffy |  |  | \nAuto Pilot |  |  | "
+            "skus": "Turtle Taffy |  |  | "
           }
         },
         "sku_live_resin_cart": {
           "type": "product_skus",
-          "settings": { "product": "live-resin-cartridge-1", "status": "coming_soon", "skus": "" }
+          "settings": {
+            "product": "live-resin-cartridge-1",
+            "status": "coming_soon",
+            "skus": ""
+          }
         },
         "sku_live_resin_aio": {
           "type": "product_skus",
-          "settings": { "product": "live-resin-all-in-one-vape", "status": "coming_soon", "skus": "" }
+          "settings": {
+            "product": "live-resin-all-in-one-vape",
+            "status": "coming_soon",
+            "skus": ""
+          }
         },
         "sku_live_resin_dabs": {
           "type": "product_skus",
-          "settings": { "product": "live-resin-dabs", "status": "coming_soon", "skus": "" }
+          "settings": {
+            "product": "live-resin-dabs",
+            "status": "coming_soon",
+            "skus": ""
+          }
         },
         "sku_live_rosin_dabs": {
           "type": "product_skus",
-          "settings": { "product": "live-rosin-dabs", "status": "coming_soon", "skus": "" }
+          "settings": {
+            "product": "live-rosin-dabs",
+            "status": "coming_soon",
+            "skus": ""
+          }
         },
         "sku_distillate_cart": {
           "type": "product_skus",
-          "settings": { "product": "distillate-cartridge-1", "status": "hidden", "skus": "" }
+          "settings": {
+            "product": "distillate-cartridge-1",
+            "status": "hidden",
+            "skus": ""
+          }
         },
         "sku_distillate_aio": {
           "type": "product_skus",
-          "settings": { "product": "distillate-all-in-one-vape", "status": "hidden", "skus": "" }
+          "settings": {
+            "product": "distillate-all-in-one-vape",
+            "status": "hidden",
+            "skus": ""
+          }
         }
       },
       "block_order": [
