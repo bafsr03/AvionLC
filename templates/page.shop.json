@@ -8,7 +8,9 @@
           "settings": {
             "product": "live-rosin-all-in-one-vape",
             "status": "in_stock",
-            "skus": "Mendo Banana | Indica | 64.0% | https://drive.google.com/file/d/1mtvn4xK0ozeEYCOKNtogWvYwKMWyy-2G/view\nPush Pop Sorbet | Hybrid | 68.4% | https://drive.google.com/file/d/1Cp530mPLyaXveHJ0_MpXRkxi9vPjsD9X/view\nGummy Pop | Hybrid | 70.1% | https://drive.google.com/file/d/1Fi7N2_Yq7t2oiOKsMpVkPfEurD9cVHcZ/view\nBlue Zushi |  | 71.7% | https://drive.google.com/file/d/14nw20uJbBj77KND0hw3pggxYyyohoWe6/view\nLemon Yacht Club |  | 71.2% | https://drive.google.com/file/d/1Jlp1sq217_9A3hVL5hK2CwBrp5h8-60x/view\nMexican Flan |  | 71.1% | https://drive.google.com/file/d/1t4cPfzQJtR55lhieaRfhfGneXSGNlVqa/view\nStrawberry Lemonade |  | 74.3% | https://drive.google.com/file/d/1JYJuIrfZd8h75ntX_htq4fjlEFGp4QaP/view\nToad Venom |  | 69.8% | https://drive.google.com/file/d/1uvup12OpSy0imx8R27nhTK-tAD2Nwlq2/view"
+            "skus": "Mendo Banana | Indica | 64.0% | https://drive.google.com/file/d/1mtvn4xK0ozeEYCOKNtogWvYwKMWyy-2G/view\nPush Pop Sorbet | Hybrid | 68.4% | https://drive.google.com/file/d/1Cp530mPLyaXveHJ0_MpXRkxi9vPjsD9X/view\nGummy Pop | Hybrid | 70.1% | https://drive.google.com/file/d/1Fi7N2_Yq7t2oiOKsMpVkPfEurD9cVHcZ/view\nBlue Zushi | Indica | 71.7% | https://drive.google.com/file/d/14nw20uJbBj77KND0hw3pggxYyyohoWe6/view\nLemon Yacht Club | Sativa | 71.2% | https://drive.google.com/file/d/1Jlp1sq217_9A3hVL5hK2CwBrp5h8-60x/view\nMexican Flan | Hybrid | 71.1% | https://drive.google.com/file/d/1t4cPfzQJtR55lhieaRfhfGneXSGNlVqa/view\nStrawberry Lemonade | Sativa | 74.3% | https://drive.google.com/file/d/1JYJuIrfZd8h75ntX_htq4fjlEFGp4QaP/view\nToad Venom | Indica | 69.8% | https://drive.google.com/file/d/1uvup12OpSy0imx8R27nhTK-tAD2Nwlq2/view",
+            "unit_price": "32",
+            "deal": "none"
           }
         },
         "sku_live_rosin_cart": {
@@ -16,7 +18,9 @@
           "settings": {
             "product": "live-rosin-cartridge-1",
             "status": "in_stock",
-            "skus": "Rainbow Push Pop | Hybrid | 69.8% | https://drive.google.com/file/d/1u7xxTB4zLdWpu9MVnZz03NonB6di-7NS/view\nBig Lemon Cookies |  | 74.2% | https://drive.google.com/file/d/1THIbRGkpybBSlh44F4Uphv4GGAHUOdFN/view\nFat Bastard |  | 71.7% | https://drive.google.com/file/d/1j2-sVvmRUGoYKevmzt3Wq9C-3i6M0Mdt/view\nFruit by the Foot |  | 69.8% | https://drive.google.com/file/d/1L7UvMjUhxlCIfQzg3gTVrFBbwG5yOBBC/view\nGummi-Bear |  | 71.2% | https://drive.google.com/file/d/1dOr2r9_VBXijcwuwE6rqKc3ttO9fJRp6/view\nRaspberry Kush |  | 79.7% | https://drive.google.com/file/d/1JedmsKtmmD0rHIqoDfAfvRZWzAMpLgAA/view\nWalter's Widow |  | 72.0% | https://drive.google.com/file/d/1emLZlCRK8NgIlb58hOfHHiBneTet5Np_/view"
+            "skus": "Rainbow Push Pop | Hybrid | 69.8% | https://drive.google.com/file/d/1u7xxTB4zLdWpu9MVnZz03NonB6di-7NS/view\nBig Lemon Cookies | Hybrid | 74.2% | https://drive.google.com/file/d/1THIbRGkpybBSlh44F4Uphv4GGAHUOdFN/view\nFat Bastard | Indica | 71.7% | https://drive.google.com/file/d/1j2-sVvmRUGoYKevmzt3Wq9C-3i6M0Mdt/view\nFruit by the Foot | Indica | 69.8% | https://drive.google.com/file/d/1L7UvMjUhxlCIfQzg3gTVrFBbwG5yOBBC/view\nGummi-Bear | Hybrid | 71.2% | https://drive.google.com/file/d/1dOr2r9_VBXijcwuwE6rqKc3ttO9fJRp6/view\nRaspberry Kush | Indica | 79.7% | https://drive.google.com/file/d/1JedmsKtmmD0rHIqoDfAfvRZWzAMpLgAA/view\nWalter's Widow | Sativa | 72.0% | https://drive.google.com/file/d/1emLZlCRK8NgIlb58hOfHHiBneTet5Np_/view",
+            "unit_price": "30",
+            "deal": "none"
           }
         },
         "sku_infused_singles": {
@@ -24,7 +28,9 @@
           "settings": {
             "product": "infused-pre-rolls-singles",
             "status": "in_stock",
-            "skus": "Turtle Taffy |  |  | "
+            "skus": "Turtle Taffy |  | 17.3% | https://drive.google.com/file/d/1N_m7u6P3sk-jKitmwWnNbnc9xVwUjxJO/view",
+            "unit_price": "9",
+            "deal": "b2g1"
           }
         },
         "sku_live_resin_cart": {
@@ -94,6 +100,8 @@
         "hero_subtitle": "Explore our full lineup of cannabis products. Available at dispensaries across Minnesota.",
         "collection": "cannabis",
         "card_label": "Avio Supply Co.",
+        "case_size_vape": 25,
+        "case_size_preroll": 24,
         "disclaimer": "* No payment is taken on this website. Order requests are confirmed directly by our team.",
         "enable_order": true,
         "order_heading": "Your order request",

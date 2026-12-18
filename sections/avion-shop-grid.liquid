@@ -3,12 +3,15 @@
   1. Category cards (Vapes, Pre-Rolls, …)
   2. Product list inside a category (Live Rosin Cartridge, …)
   3. Product detail with its SKUs: flavor, Indica/Sativa/Hybrid, THC %, COA link,
-     and a quantity picker
-  4. Order request form: sends the order + contact details to the store's email
-     through Shopify's contact form. No payment, no checkout.
+     price, and a quantity picker counted in cases
+  4. Order request form with an estimated total: sends the order + contact
+     details to the store's email through Shopify's contact form. No payment,
+     no checkout.
 
-  SKU data and availability come from "Product SKUs" blocks (one per product).
-  Without a block, the product's `in-stock` tag and its variants are used.
+  SKU data, availability, price per unit and deals come from "Product SKUs"
+  blocks (one per product). Case sizes are set per category in the section
+  settings, and a block can override them. Without a block, the product's
+  `in-stock` tag and its variants are used.
 {%- endcomment -%}
 
 {%- style -%}
@@ -394,6 +397,37 @@
   }
   .av-detail__desc p { margin: 0 0 0.6rem; }
   .av-detail__desc a { color: var(--avc-accent); }
+  .av-detail__pricing {
+    margin-top: 1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
+  }
+  .av-detail__price { margin: 0; font-size: 0.85rem; color: var(--avc-text); }
+  .av-detail__price strong {
+    font-family: "Young Serif", serif;
+    font-weight: 400;
+    font-size: 1.5rem;
+    line-height: 1;
+    color: var(--avc-title);
+  }
+  .av-detail__case { margin: 0; font-size: 0.8rem; color: var(--avc-muted); }
+  .av-detail__case strong { color: var(--avc-title); font-weight: 700; }
+  .av-deal {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 0.2rem;
+    background: var(--avc-gold);
+    color: var(--avc-title);
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.38rem 0.7rem;
+    border-radius: 999px;
+    line-height: 1;
+  }
   .av-flavors {
     list-style: none;
     margin: 0 0 1.75rem;
@@ -462,11 +496,26 @@
     display: grid;
     grid-template-columns: 1fr auto;
     grid-template-areas:
-      "name qty"
-      "meta qty";
+      "name order"
+      "meta order";
     gap: 0.35rem 1rem;
     align-items: center;
   }
+  .av-sku__order {
+    grid-area: order;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  .av-sku__calc {
+    font-size: 0.66rem;
+    letter-spacing: 0.03em;
+    color: var(--avc-muted);
+    text-align: center;
+    white-space: nowrap;
+  }
+  .av-sku.is-selected .av-sku__calc { color: var(--avc-title); font-weight: 700; }
   .av-sku.is-selected { border-color: rgba(204,65,55,0.45); }
   .av-sku__name {
     grid-area: name;
@@ -502,7 +551,6 @@
   .av-sku__coa { color: var(--avc-accent); text-decoration: underline; text-underline-offset: 2px; }
   .av-sku__coa--pending { color: var(--avc-muted); text-decoration: none; opacity: 0.75; }
   .av-qty {
-    grid-area: qty;
     display: inline-flex;
     align-items: center;
     border: 1px solid rgba(138,90,55,0.35);
@@ -535,6 +583,56 @@
   .av-qty input::-webkit-outer-spin-button,
   .av-qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 
+  /* ---- Order calculator (product + order request) ---- */
+  .av-calc {
+    margin-top: 1rem;
+    background: var(--avc-dark);
+    color: #FFF3DC;
+    border-radius: 12px;
+    padding: 1rem 1.25rem 1.1rem;
+  }
+  .av-calc[hidden] { display: none; }
+  .av-calc__title {
+    margin: 0 0 0.6rem;
+    font-size: 0.6rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(255,243,220,0.55);
+  }
+  .av-calc__body { display: flex; flex-direction: column; gap: 0.35rem; }
+  .av-calc__row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    font-size: 0.85rem;
+    line-height: 1.4;
+  }
+  .av-calc__row span:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .av-calc__row--deal { color: var(--avc-gold); }
+  .av-calc__row--total {
+    border-top: 1px solid rgba(255,243,220,0.15);
+    margin-top: 0.25rem;
+    padding-top: 0.55rem;
+    font-family: "Young Serif", serif;
+    font-size: 1.2rem;
+  }
+  .av-calc__note { margin: 0.3rem 0 0; font-size: 0.78rem; line-height: 1.5; color: rgba(255,243,220,0.65); }
+  .av-calc__note--deal { color: var(--avc-gold); }
+  .av-calc__cta {
+    display: inline-block;
+    margin-top: 0.85rem;
+    background: var(--avc-accent);
+    color: #FFF3DC;
+    text-decoration: none;
+    border-radius: 999px;
+    padding: 0.6rem 1.1rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .av-order__summary { margin: -1rem 0 2rem; }
+
   /* ============ Order bar ============ */
   .av-orderbar {
     position: fixed;
@@ -551,6 +649,7 @@
     padding: 0.55rem 0.55rem 0.55rem 1.25rem;
     box-shadow: 0 12px 36px rgba(0,0,0,0.3);
     font-size: 0.82rem;
+    width: max-content;
     max-width: calc(100% - 32px);
     box-sizing: border-box;
   }
@@ -575,12 +674,20 @@
     border-radius: 10px;
     padding: 0.75rem 1rem;
     display: grid;
-    grid-template-columns: 1fr auto auto;
+    grid-template-columns: 1fr auto minmax(5rem, auto) auto;
     gap: 0.75rem;
     align-items: center;
   }
   .av-order__line-name { font-family: "Young Serif", serif; color: var(--avc-title); font-size: 0.98rem; line-height: 1.2; }
   .av-order__line-sub { display: block; font-family: "Source Serif 4", serif; font-size: 0.72rem; color: var(--avc-muted); margin-top: 0.2rem; }
+  .av-order__line-total {
+    text-align: right;
+    font-family: "Young Serif", serif;
+    font-size: 1rem;
+    color: var(--avc-title);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
   .av-order__remove {
     appearance: none;
     border: 0;
@@ -664,9 +771,13 @@
     .av-catalog__cat-media { width: 120px; min-width: 120px; }
     .av-catalog__cat-card { min-height: 130px; }
     .av-catalog__cat-desc { display: none; }
-    .av-order__line { grid-template-columns: 1fr auto; }
-    .av-order__line .av-qty { grid-column: 1; justify-self: start; }
-    .av-order__remove { grid-column: 2; grid-row: 1; }
+    .av-order__line { grid-template-columns: auto 1fr auto; }
+    .av-order__line-name { grid-column: 1 / 3; grid-row: 1; }
+    .av-order__remove { grid-column: 3; grid-row: 1; }
+    .av-order__line .av-qty { grid-column: 1; grid-row: 2; justify-self: start; }
+    .av-order__line-total { grid-column: 2 / 4; grid-row: 2; }
+    .av-orderbar { font-size: 0.74rem; gap: 0.7rem; padding-left: 1rem; }
+    .av-orderbar a { padding: 0.55rem 0.85rem; font-size: 0.68rem; }
   }
   @media screen and (min-width: 750px) {
     .av-detail__top { grid-template-columns: 300px 1fr; align-items: start; gap: 2rem; }
@@ -830,6 +941,42 @@
             {%- endif -%}
           {%- endfor -%}
 
+          {%- comment -%} Ordering unit: cases of N (category size, block override), else single units {%- endcomment -%}
+          {%- liquid
+            assign case_size = 0
+            case first_cat
+              when 'type-vape'
+                assign case_size = section.settings.case_size_vape | plus: 0
+              when 'type-preroll'
+                assign case_size = section.settings.case_size_preroll | plus: 0
+              when 'type-concentrate'
+                assign case_size = section.settings.case_size_concentrate | plus: 0
+              when 'type-edible'
+                assign case_size = section.settings.case_size_edible | plus: 0
+            endcase
+            assign unit_price = 0
+            assign deal = 'none'
+            if sku_block != nil
+              assign block_case = sku_block.settings.case_size | plus: 0
+              if block_case > 0
+                assign case_size = block_case
+              endif
+              assign unit_price = sku_block.settings.unit_price | remove: '$' | remove: ',' | strip | plus: 0
+              assign deal = sku_block.settings.deal | default: 'none'
+            endif
+            if unit_price < 0
+              assign unit_price = 0
+            endif
+            assign case_size = case_size | round
+            if case_size < 1
+              assign case_size = 1
+            endif
+            assign by_case = false
+            if case_size > 1
+              assign by_case = true
+            endif
+          -%}
+
           {%- comment -%} SKU lines "Flavor | Type | THC % | COA link", from the block, else from the variants {%- endcomment -%}
           {%- if sku_block != nil and sku_block.settings.skus != blank -%}
             {%- assign sku_src = sku_block.settings.skus | newline_to_br | replace: '<br />', '~~' -%}
@@ -860,6 +1007,22 @@
                 <h2 class="av-detail__title">{{ product.title }}</h2>
                 {%- if st == 'in_stock' -%}
                   <span class="av-badge av-badge--in-stock">In Stock</span>
+                  {%- if unit_price > 0 or by_case or deal == 'b2g1' -%}
+                    <div class="av-detail__pricing">
+                      {%- if unit_price > 0 -%}
+                        <p class="av-detail__price"><strong>{{ unit_price | times: 100 | round | money_without_trailing_zeros }}</strong> per unit</p>
+                      {%- endif -%}
+                      {%- if by_case -%}
+                        <p class="av-detail__case">
+                          Sold by the case: <strong>{{ case_size }} units</strong>
+                          {%- if unit_price > 0 %} · <strong>{{ unit_price | times: case_size | times: 100 | round | money_without_trailing_zeros }}</strong> per case{% endif -%}
+                        </p>
+                      {%- endif -%}
+                      {%- if deal == 'b2g1' -%}
+                        <span class="av-deal">Buy 2{% if by_case %} cases{% endif %}, get 1 free</span>
+                      {%- endif -%}
+                    </div>
+                  {%- endif -%}
                   {%- if product.description != blank -%}
                     <div class="av-detail__desc">{{ product.description }}</div>
                   {%- endif -%}
@@ -930,11 +1093,19 @@
                       {%- endif -%}
                     </span>
                     {%- if section.settings.enable_order -%}
-                      <span class="av-qty" data-key="{{ sku_key }}" data-product="{{ product.title | escape }}" data-flavor="{{ flavor | escape }}" data-strain="{{ strain | escape }}" data-thc="{{ thc | escape }}">
-                        <button type="button" data-step="-1" aria-label="Fewer {{ flavor | escape }}">−</button>
-                        <input type="number" min="0" step="1" inputmode="numeric" value="0" aria-label="{{ flavor | escape }} quantity">
-                        <button type="button" data-step="1" aria-label="More {{ flavor | escape }}">+</button>
-                      </span>
+                      {%- if by_case -%}
+                        {%- capture qty_unit -%}cases of {{ flavor | escape }}{%- endcapture -%}
+                      {%- else -%}
+                        {%- capture qty_unit -%}units of {{ flavor | escape }}{%- endcapture -%}
+                      {%- endif -%}
+                      <div class="av-sku__order">
+                        <span class="av-qty" data-key="{{ sku_key }}" data-group="{{ product.handle }}" data-product="{{ product.title | escape }}" data-flavor="{{ flavor | escape }}" data-strain="{{ strain | escape }}" data-thc="{{ thc | escape }}" data-case="{{ case_size }}" data-price="{{ unit_price }}" data-deal="{{ deal | escape }}">
+                          <button type="button" data-step="-1" aria-label="Fewer {{ qty_unit }}">−</button>
+                          <input type="number" min="0" step="1" inputmode="numeric" value="0" aria-label="Number of {{ qty_unit }}">
+                          <button type="button" data-step="1" aria-label="More {{ qty_unit }}">+</button>
+                        </span>
+                        <span class="av-sku__calc" aria-live="polite">{% if by_case %}Cases of {{ case_size }}{% else %}Units{% endif %}</span>
+                      </div>
                     {%- endif -%}
                   </div>
                 {%- endfor -%}
@@ -946,6 +1117,13 @@
                   <span>{{ sku_total }} {{ sku_total | pluralize: 'flavor', 'flavors' }}</span>
                 </div>
                 <div class="av-sku__list">{{ sku_rows }}</div>
+                {%- if section.settings.enable_order -%}
+                  <div class="av-calc" data-calc-group="{{ product.handle }}" hidden>
+                    <p class="av-calc__title">{{ product.title }} in your order</p>
+                    <div class="av-calc__body" data-calc-body></div>
+                    <a class="av-calc__cta" href="#order">Review order &rsaquo;</a>
+                  </div>
+                {%- endif -%}
               {%- else -%}
                 <div class="av-detail__empty">
                   <strong>Flavors coming soon</strong>
@@ -982,7 +1160,12 @@
             {%- endif -%}
 
             <div class="av-order__lines" id="av-order-lines"></div>
-            <p class="av-order__empty" id="av-order-empty" hidden>No items yet. Open a product and pick quantities to start an order.</p>
+            <p class="av-order__empty" id="av-order-empty" hidden>No items yet. Open a product and pick how many cases you need to start an order.</p>
+            <div class="av-calc av-order__summary" id="av-order-summary" hidden>
+              <p class="av-calc__title">Order estimate</p>
+              <div class="av-calc__body" data-calc-body></div>
+              <p class="av-calc__note">Estimate at current wholesale prices. Our team confirms final pricing with you before anything is charged.</p>
+            </div>
 
             <input type="hidden" name="contact[Form]" value="Wholesale order request">
             <textarea name="contact[body]" id="av-order-body" hidden aria-hidden="true" tabindex="-1"></textarea>
@@ -1056,105 +1239,224 @@
     var rows = root.querySelectorAll('.av-catalog__product-row');
     var lastCat = '';
 
-    /* ---------- Order basket (kept in localStorage) ---------- */
-    var STORE = 'avioWholesaleOrder';
+    /* ---------- Order basket: { skuKey: quantity } in localStorage ----------
+       Quantities count cases (single units for products without a case size).
+       Names, case sizes, prices and deals are read from the page on load, so a
+       saved basket always uses current pricing. */
+    var STORE = 'avioWholesaleOrder.v2';
+    try { localStorage.removeItem('avioWholesaleOrder'); } catch (e) {} /* old basket counted units */
+    var catalog = {};
+    root.querySelectorAll('.av-qty[data-key]').forEach(function(q) {
+      catalog[q.getAttribute('data-key')] = {
+        group:    q.getAttribute('data-group'),
+        product:  q.getAttribute('data-product'),
+        flavor:   q.getAttribute('data-flavor'),
+        strain:   q.getAttribute('data-strain'),
+        thc:      q.getAttribute('data-thc'),
+        caseSize: Math.max(1, parseInt(q.getAttribute('data-case'), 10) || 1),
+        price:    Math.max(0, parseFloat(q.getAttribute('data-price')) || 0),
+        deal:     q.getAttribute('data-deal') || 'none'
+      };
+    });
     var order = {};
-    try { order = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { order = {}; }
+    try {
+      var saved = JSON.parse(localStorage.getItem(STORE)) || {};
+      Object.keys(saved).forEach(function(k) {
+        var n = parseInt(saved[k], 10) || 0;
+        if (catalog[k] && n > 0) order[k] = n;
+      });
+    } catch (e) { order = {}; }
     function save() { try { localStorage.setItem(STORE, JSON.stringify(order)); } catch (e) {} }
-    function totalUnits() {
-      var n = 0;
-      Object.keys(order).forEach(function(k) { n += order[k].qty; });
-      return n;
-    }
-    function setQty(key, info, qty) {
-      qty = Math.max(0, Math.min(9999, parseInt(qty, 10) || 0));
-      if (qty === 0 || !info) { delete order[key]; }
-      else {
-        order[key] = order[key] || info;
-        order[key].qty = qty;
-      }
+    function setQty(key, qty) {
+      qty = Math.max(0, Math.min(999, parseInt(qty, 10) || 0));
+      if (qty === 0 || !catalog[key]) { delete order[key]; }
+      else { order[key] = qty; }
       save();
       syncAll();
     }
-    function infoFrom(el) {
-      return {
-        product: el.getAttribute('data-product'),
-        flavor:  el.getAttribute('data-flavor'),
-        strain:  el.getAttribute('data-strain'),
-        thc:     el.getAttribute('data-thc'),
-        qty: 0
-      };
+
+    /* ---------- Calculator ---------- */
+    function money(n) {
+      var cents = Math.round(n * 100);
+      return '$' + (cents / 100).toLocaleString('en-US', {
+        minimumFractionDigits: cents % 100 ? 2 : 0,
+        maximumFractionDigits: 2
+      });
     }
-    function describe(item) {
+    function count(n, one, many) { return n.toLocaleString('en-US') + ' ' + (n === 1 ? one : many); }
+    function qtyText(it, qty) { return it.caseSize > 1 ? count(qty, 'case', 'cases') : count(qty, 'unit', 'units'); }
+    function freeText(d) { return d.it.caseSize > 1 ? count(d.free, 'free case', 'free cases') : count(d.free, 'free unit', 'free units'); }
+    function describe(it) {
       var bits = [];
-      if (item.strain) bits.push(item.strain);
-      if (item.thc) bits.push('THC ' + item.thc);
+      if (it.strain) bits.push(it.strain);
+      if (it.thc) bits.push('THC ' + it.thc);
       return bits.join(', ');
     }
+    /* Totals for the whole order, or for one product when `group` is given.
+       "Buy 2, get 1 free": every 3rd case of the same product is free. */
+    function stats(group) {
+      var s = { lines: 0, cases: 0, units: 0, subtotal: 0, savings: 0, unpriced: 0, deals: [] };
+      var deals = {};
+      Object.keys(order).forEach(function(k) {
+        var it = catalog[k], qty = order[k];
+        if (!it || !qty || (group && it.group !== group)) return;
+        var units = qty * it.caseSize;
+        s.lines++;
+        if (it.caseSize > 1) s.cases += qty;
+        s.units += units;
+        if (it.price > 0) s.subtotal += units * it.price; else s.unpriced++;
+        if (it.deal === 'b2g1' && it.price > 0) {
+          var d = deals[it.group] || (deals[it.group] = { product: it.product, it: it, qty: 0 });
+          d.qty += qty;
+        }
+      });
+      Object.keys(deals).forEach(function(g) {
+        var d = deals[g];
+        d.free = Math.floor(d.qty / 3);
+        d.save = d.free * d.it.caseSize * d.it.price;
+        d.nudge = d.qty % 3 === 2;
+        s.savings += d.save;
+        s.deals.push(d);
+      });
+      s.total = s.subtotal - s.savings;
+      return s;
+    }
+    function addRow(body, label, value, mod) {
+      var r = document.createElement('div');
+      r.className = 'av-calc__row' + (mod ? ' av-calc__row--' + mod : '');
+      var a = document.createElement('span'); a.textContent = label;
+      var b = document.createElement('span'); b.textContent = value;
+      r.appendChild(a); r.appendChild(b);
+      body.appendChild(r);
+    }
+    function addNote(body, text, mod) {
+      var p = document.createElement('p');
+      p.className = 'av-calc__note' + (mod ? ' av-calc__note--' + mod : '');
+      p.textContent = text;
+      body.appendChild(p);
+    }
+    function renderCalc(box, s, totalLabel, named) {
+      if (!box) return;
+      var body = box.querySelector('[data-calc-body]');
+      box.hidden = s.lines === 0;
+      body.innerHTML = '';
+      if (!s.lines) return;
+      if (s.cases) addRow(body, 'Cases', s.cases.toLocaleString('en-US'));
+      addRow(body, 'Units', s.units.toLocaleString('en-US'));
+      if (s.subtotal > 0) {
+        if (s.savings > 0) addRow(body, 'Subtotal', money(s.subtotal));
+        s.deals.forEach(function(d) {
+          if (d.free) addRow(body, 'Buy 2, get 1 free' + (named ? ': ' + d.product : '') + ' (' + freeText(d) + ')', '−' + money(d.save), 'deal');
+        });
+        addRow(body, totalLabel, money(s.total), 'total');
+      }
+      s.deals.forEach(function(d) {
+        if (d.nudge) addNote(body, 'Add 1 more ' + (d.it.caseSize > 1 ? 'case' : 'unit') + (named ? ' of ' + d.product : '') + ' and it’s free.', 'deal');
+      });
+      if (s.unpriced) addNote(body, 'Items without a listed price are quoted when we confirm your order.');
+    }
+    function skuCaption(it, qty) {
+      if (!qty) return it.caseSize > 1 ? 'Cases of ' + it.caseSize : 'Units';
+      var units = qty * it.caseSize;
+      return count(units, 'unit', 'units') + (it.price > 0 ? ' · ' + money(units * it.price) : '');
+    }
+
     function syncAll() {
       root.querySelectorAll('.av-qty[data-key]').forEach(function(q) {
         var key = q.getAttribute('data-key');
-        var qty = order[key] ? order[key].qty : 0;
+        var qty = order[key] || 0;
         var input = q.querySelector('input');
         if (document.activeElement !== input) input.value = qty;
         var sku = q.closest('.av-sku');
         if (sku) sku.classList.toggle('is-selected', qty > 0);
+        var cap = q.parentNode.querySelector('.av-sku__calc');
+        if (cap && catalog[key]) cap.textContent = skuCaption(catalog[key], qty);
       });
+      root.querySelectorAll('.av-calc[data-calc-group]').forEach(function(box) {
+        renderCalc(box, stats(box.getAttribute('data-calc-group')), 'Total', false);
+      });
+      var all = stats();
       var bar = document.getElementById('av-orderbar');
-      var units = totalUnits();
-      var lines = Object.keys(order).length;
       if (bar) {
-        bar.hidden = units === 0 || (views.order && !views.order.hidden);
-        document.getElementById('av-orderbar-count').textContent =
-          units + (units === 1 ? ' unit' : ' units') + ' · ' + lines + (lines === 1 ? ' SKU' : ' SKUs');
+        bar.hidden = all.lines === 0 || (views.order && !views.order.hidden);
+        var parts = [];
+        if (all.cases) parts.push(count(all.cases, 'case', 'cases'));
+        parts.push(count(all.units, 'unit', 'units'));
+        if (all.subtotal > 0) parts.push(money(all.total));
+        document.getElementById('av-orderbar-count').textContent = parts.join(' · ');
       }
-      renderOrder();
+      renderOrder(all);
     }
-    function renderOrder() {
+    function renderOrder(all) {
       var wrap = document.getElementById('av-order-lines');
       if (!wrap) return;
       var keys = Object.keys(order);
       wrap.innerHTML = '';
       keys.forEach(function(key) {
-        var item = order[key];
+        var it = catalog[key], qty = order[key];
+        var units = qty * it.caseSize;
+        var noun = (it.caseSize > 1 ? 'cases' : 'units') + ' of ' + it.flavor;
         var line = document.createElement('div');
         line.className = 'av-order__line';
         var name = document.createElement('div');
         name.className = 'av-order__line-name';
-        name.textContent = item.flavor;
+        name.textContent = it.flavor;
         var sub = document.createElement('span');
         sub.className = 'av-order__line-sub';
-        sub.textContent = item.product + (describe(item) ? ' · ' + describe(item) : '');
-        name.appendChild(sub);
+        sub.textContent = it.product + (describe(it) ? ' · ' + describe(it) : '');
+        var math = document.createElement('span');
+        math.className = 'av-order__line-sub';
+        math.textContent = (it.caseSize > 1 ? count(qty, 'case', 'cases') + ' × ' + it.caseSize + ' = ' : '') +
+                           count(units, 'unit', 'units') + (it.price > 0 ? ' × ' + money(it.price) : '');
+        name.appendChild(sub); name.appendChild(math);
         var q = document.createElement('span');
         q.className = 'av-qty';
         q.setAttribute('data-order-key', key);
-        q.innerHTML = '<button type="button" data-step="-1" aria-label="Fewer">−</button>' +
-                      '<input type="number" min="0" step="1" inputmode="numeric" aria-label="Quantity">' +
-                      '<button type="button" data-step="1" aria-label="More">+</button>';
-        q.querySelector('input').value = item.qty;
+        q.innerHTML = '<button type="button" data-step="-1">−</button>' +
+                      '<input type="number" min="0" step="1" inputmode="numeric">' +
+                      '<button type="button" data-step="1">+</button>';
+        q.children[0].setAttribute('aria-label', 'Fewer ' + noun);
+        q.children[1].setAttribute('aria-label', 'Number of ' + noun);
+        q.children[2].setAttribute('aria-label', 'More ' + noun);
+        q.children[1].value = qty;
+        var total = document.createElement('span');
+        total.className = 'av-order__line-total';
+        total.textContent = it.price > 0 ? money(units * it.price) : 'Quote';
         var rm = document.createElement('button');
         rm.type = 'button';
         rm.className = 'av-order__remove';
-        rm.setAttribute('aria-label', 'Remove ' + item.flavor);
+        rm.setAttribute('aria-label', 'Remove ' + it.flavor);
         rm.setAttribute('data-remove', key);
         rm.textContent = '×';
-        line.appendChild(name); line.appendChild(q); line.appendChild(rm);
+        line.appendChild(name); line.appendChild(q); line.appendChild(total); line.appendChild(rm);
         wrap.appendChild(line);
       });
       var empty = document.getElementById('av-order-empty');
       var submit = document.getElementById('av-order-submit');
       if (empty) empty.hidden = keys.length > 0;
       if (submit) submit.disabled = keys.length === 0;
+      renderCalc(document.getElementById('av-order-summary'), all, 'Estimated total', true);
 
       var body = document.getElementById('av-order-body');
       if (body) {
-        var text = keys.map(function(k) {
-          var it = order[k];
-          var d = describe(it);
-          return '- ' + it.product + ': ' + it.flavor + (d ? ' (' + d + ')' : '') + ' x ' + it.qty;
+        var out = ['WHOLESALE ORDER REQUEST', ''];
+        keys.forEach(function(k) {
+          var it = catalog[k], qty = order[k], units = qty * it.caseSize, d = describe(it);
+          out.push('- ' + it.product + ': ' + it.flavor + (d ? ' (' + d + ')' : '') + ' x ' + qtyText(it, qty) +
+                   (it.caseSize > 1 ? ' = ' + count(units, 'unit', 'units') : '') +
+                   (it.price > 0 ? ' @ ' + money(it.price) + '/unit = ' + money(units * it.price) : ' (price to confirm)'));
         });
-        body.value = 'WHOLESALE ORDER REQUEST\n' + text.join('\n') + '\nTotal units: ' + totalUnits();
+        out.push('');
+        all.deals.forEach(function(d) {
+          if (d.free) out.push('Buy 2, get 1 free - ' + d.product + ': ' + freeText(d) + ' (-' + money(d.save) + ')');
+        });
+        if (all.cases) out.push('Total cases: ' + all.cases);
+        out.push('Total units: ' + all.units);
+        if (all.subtotal > 0) {
+          if (all.savings > 0) out.push('Subtotal: ' + money(all.subtotal));
+          out.push('Estimated total: ' + money(all.total) + (all.unpriced ? ' + items priced on confirmation' : ''));
+        }
+        body.value = out.join('\n');
       }
     }
 
@@ -1163,19 +1465,17 @@
       if (step) {
         var q = step.closest('.av-qty');
         var input = q.querySelector('input');
-        var next = (parseInt(input.value, 10) || 0) + parseInt(step.getAttribute('data-step'), 10);
         var key = q.getAttribute('data-key') || q.getAttribute('data-order-key');
-        setQty(key, q.hasAttribute('data-key') ? infoFrom(q) : order[key], next);
+        setQty(key, (parseInt(input.value, 10) || 0) + parseInt(step.getAttribute('data-step'), 10));
         return;
       }
       var rm = e.target.closest('[data-remove]');
-      if (rm) { setQty(rm.getAttribute('data-remove'), null, 0); }
+      if (rm) { setQty(rm.getAttribute('data-remove'), 0); }
     });
     root.addEventListener('change', function(e) {
       var q = e.target.closest('.av-qty');
       if (!q || e.target.tagName !== 'INPUT') return;
-      var key = q.getAttribute('data-key') || q.getAttribute('data-order-key');
-      setQty(key, q.hasAttribute('data-key') ? infoFrom(q) : order[key], e.target.value);
+      setQty(q.getAttribute('data-key') || q.getAttribute('data-order-key'), e.target.value);
     });
 
     /* ---------- Views + hash routing ---------- */
@@ -1239,7 +1539,7 @@
     var form = document.getElementById('av-wholesale-order');
     if (form) {
       form.addEventListener('submit', function(e) {
-        renderOrder();
+        syncAll();
         if (Object.keys(order).length === 0) e.preventDefault();
       });
     }
@@ -1272,8 +1572,17 @@
     { "type": "text", "id": "card_label", "label": "Brand label on product view", "default": "Avio Supply Co." },
     {
       "type": "paragraph",
-      "content": "Add a \"Product SKUs\" block per product to set its availability and list its flavors, THC % and COA links. Products without a block use the in-stock tag and their variants."
+      "content": "Add a \"Product SKUs\" block per product to set its availability, price and deal, and list its flavors, THC % and COA links. Products without a block use the in-stock tag and their variants."
     },
+    { "type": "header", "content": "Cases" },
+    {
+      "type": "paragraph",
+      "content": "Buyers order by the case. Leave a size empty to order that category by the unit. A Product SKUs block can override its category's size."
+    },
+    { "type": "number", "id": "case_size_vape", "label": "Vapes: units per case", "default": 25 },
+    { "type": "number", "id": "case_size_preroll", "label": "Pre-Rolls: units per case", "default": 24 },
+    { "type": "number", "id": "case_size_concentrate", "label": "Concentrates: units per case" },
+    { "type": "number", "id": "case_size_edible", "label": "Edibles: units per case" },
     {
       "type": "textarea",
       "id": "disclaimer",
@@ -1331,6 +1640,29 @@
           "id": "skus",
           "label": "SKUs",
           "info": "One per line: Flavor | Indica/Sativa/Hybrid | THC % | COA link. Leave empty to use the product's variants."
+        },
+        {
+          "type": "text",
+          "id": "unit_price",
+          "label": "Price per unit (USD)",
+          "placeholder": "30",
+          "info": "Wholesale price of one unit. The case price is worked out from it. Leave empty to hide pricing."
+        },
+        {
+          "type": "number",
+          "id": "case_size",
+          "label": "Units per case",
+          "info": "Leave empty to use the category's case size from the section settings."
+        },
+        {
+          "type": "select",
+          "id": "deal",
+          "label": "Deal",
+          "options": [
+            { "value": "none", "label": "None" },
+            { "value": "b2g1", "label": "Buy 2 cases, get 1 free" }
+          ],
+          "default": "none"
         }
       ]
     }
